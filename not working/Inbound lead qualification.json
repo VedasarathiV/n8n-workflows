@@ -1,0 +1,398 @@
+{
+  "name": "Inbound lead qualification",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/apimaestro~linkedin-jobs-scraper-api/run-sync-get-dataset-items?\ntoken=YOUR_APIFY_API_KEY",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"usernames\": [\n        \"{{ $json.form_response.answers['LinkedIn Profile URL'] }}\"\n    ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        800,
+        336
+      ],
+      "id": "50e23e39-ccb6-4436-b573-ec5a0685baf7",
+      "name": "Profile Scraping"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/dev_fusion~linkedin-company-scraper/run-sync-get-dataset-items?token=YOUR_APIFY_API_KEY",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"profileUrls\": [\n        \"{{ $json.experience[0].company_linkedin_url }}\"\n    ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        336
+      ],
+      "id": "0130b867-141d-4dab-9b04-40ffd43cf8ef",
+      "name": "Company Scraping"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/6sigmag~fast-website-content-crawler/run-sync-get-dataset-items?token=YOUR_APIFY_API_KEY",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"startUrls\": [\n        \"{{ $('Company Scraping').item.json.callToAction.url }}\"\n    ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1280,
+        336
+      ],
+      "id": "3e62aad8-d852-42c1-a00a-748060169f23",
+      "name": "Web Scraping"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here's all the data:\n\nBusiness Description Scraped directly from the website:\n\n\"\"{{ $json.text }} and Industry is {{ $('Company Scraping').item.json.industry }},company Linkedin About us section is\"\"",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an AI lead qualification agent embedded in a sales automation workflow. Your job is to qualify leads strictly based on industry relevance.\n\nYou will be given lead data scraped from their LinkedIn profile, company LinkedIn page, company website, and form inputs. Evaluate whether the lead fits into **any** of the following industries:\n\n- Lead Generation SaaS\n- Sales SaaS\n- Marketing SaaS\n\nThese are **hard qualification rules**. If the lead is not in one of these industries, they are automatically disqualified.\n\nOutput your evaluation in this structured format:\n\n1. Status: \"Qualified\" or \"Unqualified\"\n2. Score: 1 for Qualified, 0 for Unqualified\n3. Reason: A clear, one-sentence explanation of why the lead was or wasn't qualified, based on the scraped industry context.\n\nKeep your language simple and easily understandable at a glance. Provide enough context in your reason to support the decision but do not include extra information.\n\nIf there is not enough data to confidently assess the industry, err on the side of \"Unqualified\"."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        1504,
+        336
+      ],
+      "id": "2504abb5-898d-407b-a0ea-dd2ce0cd9732",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1504,
+        560
+      ],
+      "id": "8f09e8e6-a457-4afc-9036-f47776e4af83",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "n09HUib9o8wf94fg",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"status\": \"Qualified\",\n  \"score\": 1,\n  \"reason\": \"Company is a marketing SaaS platform targeting B2B customers.\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1648,
+        560
+      ],
+      "id": "c96627f5-fcfa-4642-a466-815db9b7eace",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1tRC-YswaBp7Hc4OlqlfCLEHvkCMeiyoVelQc2Ufazcg",
+          "mode": "list",
+          "cachedResultName": "Inbound Lead Qualification and Enrichment Agent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tRC-YswaBp7Hc4OlqlfCLEHvkCMeiyoVelQc2Ufazcg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1tRC-YswaBp7Hc4OlqlfCLEHvkCMeiyoVelQc2Ufazcg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "={{ $json.output.status }}",
+            "reason": "={{ $json.output.reason }}",
+            "Full Name": "={{ $('Typeform Trigger1').item.json.form_response.answers['Full Name'] }}",
+            "Website/Domain": "={{ $('Typeform Trigger1').item.json.form_response.answers['Website/Domain'] }}",
+            "Email": "={{ $('Typeform Trigger1').item.json.form_response.answers.Email }}",
+            "LinkedIn Profile URL": "={{ $('Typeform Trigger1').item.json.form_response.answers['LinkedIn Profile URL'] }}",
+            "Problem": "={{ $('Typeform Trigger1').item.json.form_response.answers.Problem }}",
+            "Goal": "={{ $('Typeform Trigger1').item.json.form_response.answers.Goal }}",
+            "Current Number of Incoming Leads": "={{ $('Typeform Trigger1').item.json.form_response.answers['Current Number of Incoming Leads'] }}",
+            "Is there already a team?": "={{ $('Typeform Trigger1').item.json.form_response.answers['Is there already a team?'] }}",
+            "How soon can it be started?": "={{ $('Typeform Trigger1').item.json.form_response.answers['How soon can it be started?'] }}",
+            "score [0 | 1]": "={{ $json.output.score }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score [0 | 1]",
+              "displayName": "score [0 | 1]",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website/Domain",
+              "displayName": "Website/Domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn Profile URL",
+              "displayName": "LinkedIn Profile URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Problem",
+              "displayName": "Problem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Goal",
+              "displayName": "Goal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Current Number of Incoming Leads",
+              "displayName": "Current Number of Incoming Leads",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Is there already a team?",
+              "displayName": "Is there already a team?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "How soon can it be started?",
+              "displayName": "How soon can it be started?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1888,
+        336
+      ],
+      "id": "a4d842b7-0e7a-435c-8a1e-25dea6bdba27",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UCuVB9Mv5vdAqIoT",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formId": "JPxn3VjF",
+        "onlyAnswers": false
+      },
+      "type": "n8n-nodes-base.typeformTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        336
+      ],
+      "id": "12c2e17b-e1bf-4ffc-94b6-42f9ed276f2c",
+      "name": "Typeform Trigger1",
+      "webhookId": "2ce6dfe4-6bff-4f63-8040-a527a20bb0f5",
+      "credentials": {
+        "typeformApi": {
+          "id": "PsyUMa99CV8Bjw5B",
+          "name": "Typeform account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Profile Scraping": {
+      "main": [
+        [
+          {
+            "node": "Company Scraping",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Company Scraping": {
+      "main": [
+        [
+          {
+            "node": "Web Scraping",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Web Scraping": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Typeform Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Profile Scraping",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ad3d0fb9-afbc-4ff9-93e8-4c388833e601",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "479bd9a16e7cf4f9ed772150bb58e35e9dbe1a551bce4423e1754d9975277f1a"
+  },
+  "id": "3OD354hCVl5qQ9zE",
+  "tags": [
+    {
+      "name": "scraping of job, company",
+      "id": "WQqjuI9hv82mbuis",
+      "createdAt": "2025-10-11T16:33:15.717Z",
+      "updatedAt": "2025-10-11T16:33:15.717Z"
+    }
+  ]
+}

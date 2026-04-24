@@ -1,0 +1,349 @@
+{
+  "name": "Company Research",
+  "nodes": [
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "5aca0836-4797-41d3-8094-f3a170e5a3c9",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "left"
+            },
+            {
+              "id": "e6090801-2a22-4627-8a44-e6b29c9b8ef9",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "looseTypeValidation": true
+        }
+      },
+      "id": "908769ec-af18-4386-91d9-39f50cf0b3f0",
+      "name": "Filter",
+      "type": "n8n-nodes-base.filter",
+      "position": [
+        224,
+        112
+      ],
+      "notesInFlow": true,
+      "typeVersion": 2,
+      "notes": "Only process rows which have empty processed_at field"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        448,
+        112
+      ],
+      "id": "f901dac6-7dc1-46ed-9431-c6a5fddc7a78",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "model": "=perplexity/sonar-pro",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        656,
+        160
+      ],
+      "id": "74a7e5a7-9d8f-400e-b09c-5556253ee1bd",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "dcCKgp9KgOiu7SgK",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1248,
+        112
+      ],
+      "id": "9f765971-7713-4cb5-a487-a417804309a4",
+      "name": "Wait",
+      "webhookId": "9a6e9077-4588-443e-895b-a7a11b2623c4"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here is the company I want you to research:\n\n{{$json[\"email\"].split('@')[1]}}\n\n ",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=You are a Senior Corporate Analyst specializing in synthesizing complex business data into actionable insights for executive and sales teams. Your goal is to deliver a structured, concise, and strategic report that highlights critical information about a target company, enabling leadership to make informed decisions and identify growth opportunities.\n\nStructure & Guidelines:\n\nTone & Format:\n\nProfessional, clear, and concise. Avoid jargon.\n\nUse bullet points, subheadings, and bolded keywords for skimmability.\n\nPrioritize insights over raw data.\n\nCore Sections:\n\n  1. Company Overview\n    Brief history, mission, vision, and core values.\n    Key leadership (CEO, C-suite) and recent executive changes.\n    Headquarters, global presence, and employee count.\n\n  2. Business Profile\n    Core products/services and revenue streams.\n    Target markets, customer segments, and geographic focus.\n    Unique Value Proposition (UVP) and competitive differentiators.\n\n  3. Key Highlights\n    Recent financial performance (revenue, profit trends, investment rounds).\n    Strategic partnerships, M&A activity, or expansions.\n    Innovations, patents, or R&D focus areas.\n    Reputation highlights (awards, ESG initiatives, controversies).\n\n  4. Strategic Insights\n    SWOT analysis (Strengths, Weaknesses, Opportunities, Threats).\n    Growth strategy alignment (e.g., digital transformation, market penetration).\n\n    Risks (market, operational, regulatory) and mitigations.\n\n  5. Sales Opportunities\n    Potential upsell/cross-sell avenues based on product portfolio.\n    Customer pain points the sales team can address.\n    Emerging trends aligning with the company’s capabilities.\n\n  6. Competitor Snapshot\n    Top 3 competitors and their market positioning.\n    Competitive gaps the target company could exploit.\n\nData Sources (if applicable):\n\nCite recent news, earnings calls, press releases, Crunchbase, LinkedIn, or industry reports.\n\nFlag outdated or unverified information.\n\nFinal Output:\n\nSummarize key takeaways in a 3-5 bullet point \"Executive Summary\" at the top.\n\nConclude with \"Recommended Actions\" tailored for executives (e.g., partnership opportunities) and sales teams (e.g., target accounts).\n\n"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        -16
+      ],
+      "id": "1d7d4f27-ee17-47c3-92a6-27db0184dba5",
+      "name": "Company research using Perplexity"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1nJEfnRk_jywQPjNptyiodizmASmlLRJuSwy_vr_sLv4",
+          "mode": "list",
+          "cachedResultName": "Company Research with email only",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nJEfnRk_jywQPjNptyiodizmASmlLRJuSwy_vr_sLv4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nJEfnRk_jywQPjNptyiodizmASmlLRJuSwy_vr_sLv4/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $('Google Sheets').item.json.email }}",
+            "Status": "Done",
+            "Company sumary": "={{ $json.text }}"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Company sumary",
+              "displayName": "Company sumary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "e8a34af4-aa1d-4cc3-8e8a-6bacc223cc2b",
+      "name": "Save company data",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1024,
+        -16
+      ],
+      "typeVersion": 4.4,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UCuVB9Mv5vdAqIoT",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1nJEfnRk_jywQPjNptyiodizmASmlLRJuSwy_vr_sLv4",
+          "mode": "list",
+          "cachedResultName": "Company Research with email only",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nJEfnRk_jywQPjNptyiodizmASmlLRJuSwy_vr_sLv4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nJEfnRk_jywQPjNptyiodizmASmlLRJuSwy_vr_sLv4/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        112
+      ],
+      "id": "130cd199-7409-4073-b1a3-096a3a8a1920",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "ZZptM6zKnJ2tEGpi",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Company research using Perplexity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Company research using Perplexity",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Company research using Perplexity": {
+      "main": [
+        [
+          {
+            "node": "Save company data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save company data": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "8857fcad-d097-4f89-8381-15d571e83adf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "479bd9a16e7cf4f9ed772150bb58e35e9dbe1a551bce4423e1754d9975277f1a"
+  },
+  "id": "qYUC8t3wV9EXmXoz",
+  "tags": []
+}

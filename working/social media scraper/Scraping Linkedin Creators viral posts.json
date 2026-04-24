@@ -1,0 +1,352 @@
+{
+  "name": "Scraping Linkedin Creators viral posts",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        2224,
+        2112
+      ],
+      "id": "92ed7c16-66e3-4a4b-8dc1-49468f19f00f",
+      "name": "When clicking ‘Test workflow’"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "96a00fd4-c855-4b10-88ea-ee8d939ec849",
+              "leftValue": "={{ $json.stats.reposts }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        3120,
+        2032
+      ],
+      "id": "8cbc2f7d-9a4b-438a-974f-ed71ccefa7e3",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Z_s4VA8FyL6F90FAXH41JYJzJc4Ol_tgWole-j-PLQw",
+          "mode": "list",
+          "cachedResultName": "Linkedin Creators I like as well as they are my competitors",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Z_s4VA8FyL6F90FAXH41JYJzJc4Ol_tgWole-j-PLQw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Linkedin question",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Z_s4VA8FyL6F90FAXH41JYJzJc4Ol_tgWole-j-PLQw/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2448,
+        2112
+      ],
+      "id": "670b160c-c325-4d2b-b5a3-14b874a75af6",
+      "name": "Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UCuVB9Mv5vdAqIoT",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1Z_s4VA8FyL6F90FAXH41JYJzJc4Ol_tgWole-j-PLQw",
+          "mode": "list",
+          "cachedResultName": "Linkedin Creators I like as well as they are my competitors",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Z_s4VA8FyL6F90FAXH41JYJzJc4Ol_tgWole-j-PLQw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 755452894,
+          "mode": "list",
+          "cachedResultName": "Linkedin ans",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Z_s4VA8FyL6F90FAXH41JYJzJc4Ol_tgWole-j-PLQw/edit#gid=755452894"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Likes": "={{ $json.stats.total_reactions }}",
+            "Reposts": "={{ $json.stats.reposts }}",
+            "Caption/text": "={{ $json.text }}",
+            "Creator name": "={{ $json.author.first_name }}{{ $json.author.last_name }}",
+            "Linkedin Url": "={{ $json.url }}",
+            "Id": "={{ $json.posted_at.timestamp }}",
+            "comments": "={{ $json.stats.comments }}",
+            "Date and time published": "={{ $json.posted_at.date }}"
+          },
+          "matchingColumns": [
+            "Id"
+          ],
+          "schema": [
+            {
+              "id": "Id",
+              "displayName": "Id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Linkedin Url",
+              "displayName": "Linkedin Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Creator name",
+              "displayName": "Creator name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Caption/text",
+              "displayName": "Caption/text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Likes",
+              "displayName": "Likes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "comments",
+              "displayName": "comments",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Reposts",
+              "displayName": "Reposts",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date and time published",
+              "displayName": "Date and time published",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3344,
+        2112
+      ],
+      "id": "2babfeb3-85ac-46ba-9978-d8888c33e546",
+      "name": "Google Sheets3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UCuVB9Mv5vdAqIoT",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2672,
+        2112
+      ],
+      "id": "65c86151-5781-4711-ae80-e25b05ce3e76",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/r4oNX7IHlW4RQAjKP/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            },
+            {
+              "name": "Authorization",
+              "value": "Bearer YOUR_APIFY_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"usernames\": [\n        \"{{ $json['Linkedin Url'] }}\"\n    ]\n}",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2896,
+        2032
+      ],
+      "id": "30cdb1c8-403b-43dd-bada-6d6b98673889",
+      "name": "Profile Scraping1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Test workflow’": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Profile Scraping1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Profile Scraping1": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "68a20f27-f15a-4624-ab0b-70586a05abac",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "479bd9a16e7cf4f9ed772150bb58e35e9dbe1a551bce4423e1754d9975277f1a"
+  },
+  "id": "di7bOyxIHN5X0oRC",
+  "tags": [
+    {
+      "createdAt": "2025-10-21T15:12:48.861Z",
+      "updatedAt": "2025-10-21T15:12:48.861Z",
+      "id": "T3iXu5slcsiPizp1",
+      "name": "social media scraper"
+    }
+  ]
+}

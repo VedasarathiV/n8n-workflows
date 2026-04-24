@@ -1,0 +1,415 @@
+{
+  "name": "Reminder Assistant",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "aecd642a-054f-4b7e-877d-88ea089b0683",
+      "name": "When clicking ‘Test workflow’"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"Time for 1 hour\": \"16:00\",\n  \"Person's name\": \"Manthan Patel\",\n  \"Email\": \"manthanp037@gmail.com\",\n  \"Event start date\": \"2025-01-25T15:00:00\",\n  \"Event final date\": \"2025-01-25T16:00:00\",\n  \"Business problem\": \"cut down employees by using ai\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        260,
+        0
+      ],
+      "id": "36757b84-b340-457c-abad-5da51c4b42ac",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "manthan2024@gmail.com",
+          "mode": "list",
+          "cachedResultName": "manthan2024@gmail.com"
+        },
+        "start": "={{ $json['Event start date'] }}",
+        "end": "={{ $json['Event final date'] }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        0
+      ],
+      "id": "3870c2ab-dc23-46d8-948b-b6c612a59ee2",
+      "name": "Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "bd97tFYG0lBDpsDq",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "144Op_Fjhrhuh8xfFvv-FzxsntidIEfs6dcSFzjdEQ2k",
+          "mode": "list",
+          "cachedResultName": "retell ai crm",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/144Op_Fjhrhuh8xfFvv-FzxsntidIEfs6dcSFzjdEQ2k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/144Op_Fjhrhuh8xfFvv-FzxsntidIEfs6dcSFzjdEQ2k/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $('Edit Fields1').item.json['Person\\'s name'] }}",
+            "email": "={{ $('Edit Fields1').item.json.Email }}",
+            "pre-called": "no",
+            "problem": "={{ $('Edit Fields1').item.json['Business problem'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pre-called",
+              "displayName": "pre-called",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "problem",
+              "displayName": "problem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        700,
+        0
+      ],
+      "id": "df59d07b-3f3e-445b-a12a-b7cdf641c5b0",
+      "name": "Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4OyZLVHdjI6WtDnI",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2772c729-c9c0-42f0-8d3f-6de4c87db930",
+              "leftValue": "={{ $json['pre-called'] }}",
+              "rightValue": "=called",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        920,
+        0
+      ],
+      "id": "c6ad624e-1e1c-4a6a-82b6-7f5a686be63f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "resume": "specificTime",
+        "dateTime": "={{ DateTime.fromISO($('Edit Fields1').item.json['Event start date']).minus({ hours: 1 }).toISO() }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        -160
+      ],
+      "id": "d332bae0-a269-46ee-958e-40363090fcd5",
+      "name": "Wait",
+      "webhookId": "ff7fdcc9-d654-4271-b53c-2cddb2238fc0",
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        220
+      ],
+      "id": "dd340e18-6db2-437a-8b89-33ae5bbd0a9e",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.retellai.com/v2/create-phone-call",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer key_841a6805a698944ba70afcf8ab28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={\n  \"from_number\": \"+12316679040\",\n  \"to_number\": \"+91992595517\",\n  \"override_agent_id\": \"agent_063c89662897df4a7c32440f2a\",\n  \"retell_llm_dynamic_variables\": {\n    \"lead_name\": \"{{ $json.Name }}\",\n    \"business_problem\": \"{{ $json.problem }}\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1460,
+        -160
+      ],
+      "id": "ff3ac7b8-c860-4abe-a012-289575b9dfe9",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "144Op_Fjhrhuh8xfFvv-FzxsntidIEfs6dcSFzjdEQ2k",
+          "mode": "list",
+          "cachedResultName": "retell ai crm",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/144Op_Fjhrhuh8xfFvv-FzxsntidIEfs6dcSFzjdEQ2k/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/144Op_Fjhrhuh8xfFvv-FzxsntidIEfs6dcSFzjdEQ2k/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "pre-called": "called",
+            "email": "={{ $('Edit Fields1').item.json.Email }}"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "pre-called",
+              "displayName": "pre-called",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "problem",
+              "displayName": "problem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        -160
+      ],
+      "id": "625c29eb-9ec3-442e-bfd2-e44f5a2d3fae",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4OyZLVHdjI6WtDnI",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Test workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Google Calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Calendar": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets1": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0a56e36c-1189-47dc-8243-43e93af85c71",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "45d1be851f918ec2cbb61e17013f17b3f356c2bae4b2e776ba69054eb87be73c"
+  },
+  "id": "lTIskMdWBQUR9nqe",
+  "tags": []
+}

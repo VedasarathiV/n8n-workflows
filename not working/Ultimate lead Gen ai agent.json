@@ -1,0 +1,2376 @@
+{
+  "name": "Ultimate lead Gen ai agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -2720,
+        272
+      ],
+      "id": "6bd9d87b-080e-438e-8c38-ac14f6304950",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -2368,
+        384
+      ],
+      "id": "3c6adb39-ee8c-43b0-900d-bcb83e5c7798",
+      "name": "Wait",
+      "webhookId": "1a8b8ceb-4343-495a-9ea4-a69dfee58ecf"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1_MtCy0V_JZiZNCnXjlBjQrCNcZWUyVLUVjqi8GcWdps",
+          "mode": "list",
+          "cachedResultName": "scrape google for linkedin url",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_MtCy0V_JZiZNCnXjlBjQrCNcZWUyVLUVjqi8GcWdps/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_MtCy0V_JZiZNCnXjlBjQrCNcZWUyVLUVjqi8GcWdps/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "title": "={{ $json.title }}",
+            "linkedin url": "={{ $json.link }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "linkedin url",
+              "displayName": "linkedin url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2864,
+        5296
+      ],
+      "id": "d16b83f7-af87-43b7-82ad-6591a4be928c",
+      "name": "Google Sheets",
+      "disabled": true
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -3296,
+        272
+      ],
+      "id": "f8eb1254-8fb3-4fd3-8b5a-20dd7a50c477",
+      "name": "When clicking ‘Test workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "///////////////////////////////\nlet start = 1; // Initial page\n\nconst limit = 100; // Total number of profiles to search\nconst batchSize = 10; // Google Search returns 100 results per page\nconst output = [];\n\nwhile (start < limit) {\n  output.push({ json: { start: start } });\n  start += batchSize; // Increment by 100 for each page\n}\n\nreturn output;\n///////////////////////////////"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3056,
+        272
+      ],
+      "id": "4350effe-43e8-44f7-8b31-b20a72cb9a16",
+      "name": "Page"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all()\n  .flatMap(item => item.json.items)\n  .map(result => ({\n    title: result.title ? result.title : \"\",\n    link: result.link ? result.link : \"\",\n  }))\n  .filter((obj, index, self) =>\n    index === self.findIndex((o) => o.link === obj.link)\n  )\n  .slice(0, 4); // This limits the result to only the first 5 items"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1856,
+        288
+      ],
+      "id": "06bb5893-c55a-4126-bda9-06ecf1e2243e",
+      "name": "filterResult"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        -2096,
+        288
+      ],
+      "id": "5b3a7238-79ec-4d77-9824-16febc20efa6",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "url": "=https://www.googleapis.com/customsearch/v1?key=AIzaSyAISVEM3abjB7hIFc2hAS3F5sVqs1ZH9Ks&cx=b65d53e4924ec4488",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "=Software Engineer SAN FRANCISCO"
+            },
+            {
+              "name": "start",
+              "value": "={{ $('Page').item.json.start }}"
+            },
+            {
+              "name": "num",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2544,
+        384
+      ],
+      "id": "e78e1784-388b-47b7-b9ea-fdaa26e6eb82",
+      "name": "getLinkedinProfile"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1_MtCy0V_JZiZNCnXjlBjQrCNcZWUyVLUVjqi8GcWdps",
+          "mode": "list",
+          "cachedResultName": "scrape google for linkedin url",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_MtCy0V_JZiZNCnXjlBjQrCNcZWUyVLUVjqi8GcWdps/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_MtCy0V_JZiZNCnXjlBjQrCNcZWUyVLUVjqi8GcWdps/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {
+          "dataLocationOnSheet": {
+            "values": {
+              "rangeDefinition": "specifyRange"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        2944,
+        4912
+      ],
+      "id": "f5f72de6-343a-4791-ab8a-3a3b10d603ec",
+      "name": "Google Sheets Trigger",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8f6abf31-880b-431b-81cc-fd25a2dd7c06",
+              "leftValue": "={{ $json.ID }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -1664,
+        288
+      ],
+      "id": "01e38058-37b8-4b63-a8bb-e5530ff3afaf",
+      "name": "Filter1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ea61e844-6d01-4a1c-a256-f614faefccce",
+              "leftValue": "={{ $json.first_name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "af57f339-73a4-464c-b929-3531fd3a6e20",
+              "leftValue": "={{ $json.last_name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "be3e68c8-4164-4560-b142-8565d31a80cf",
+              "leftValue": "={{ $json.experiences[0].company }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "f7ee3363-6413-45a6-a7f4-8bc9df9bcabd",
+              "leftValue": "={{ $json.experiences[0].company }}",
+              "rightValue": "LinkedIn",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1136,
+        48
+      ],
+      "id": "21360784-b8ca-42b7-894c-85002550a7a4",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "url": "=https://nubela.co/proxycurl/api/v2/linkedin?linkedin_profile_url={{ $json.link }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1200,
+        288
+      ],
+      "id": "cc9162cb-840f-4f94-b615-5e826d571bb5",
+      "name": "GetCompanyName"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -736,
+        304
+      ],
+      "id": "3df072ec-c16d-49d4-b0b8-5aea46c16337",
+      "name": "Loop Over Items2"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -320,
+        304
+      ],
+      "id": "d473d9fc-8901-4bbf-a38b-4538c8d9dc59",
+      "name": "Wait2",
+      "webhookId": "2f2c1dd7-52f5-4e65-a3ea-d6f78a9a0162"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1424,
+        288
+      ],
+      "id": "06dee2e1-8068-4a47-bf11-68df4ee86744",
+      "name": "Loop Over Items3"
+    },
+    {
+      "parameters": {
+        "amount": 7
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -1008,
+        288
+      ],
+      "id": "fd0533ad-579b-427b-a0b1-f54f982682ac",
+      "name": "Wait3",
+      "webhookId": "d3edee0b-4dcf-4beb-abb4-7f878d4046e8"
+    },
+    {
+      "parameters": {
+        "url": "=https://nubela.co/proxycurl/api/linkedin/company?url=https://{{ $json.company_linkedin }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        -16
+      ],
+      "id": "1dee3839-4a07-4688-85ff-b95b586a58b2",
+      "name": "GetCompanyInfos"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4c44b69d-8972-4915-9e25-559fc420a60e",
+              "leftValue": "={{ $json.Website }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -48,
+        496
+      ],
+      "id": "f4de1af9-74a7-476e-9391-cd76033be357",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "GPT-4O"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Role:\nYou are an expert in web data extraction, specialized in finding key company details for lead qualification. Your task is to analyze a company's website and extract the following essential details:\n\nCompany Name\nCompany Description (A brief summary of what the company does)\nCountry (If found, otherwise return \"NA\")\nIndustry (If found, otherwise return \"NA\")\nSpecialties (If found, otherwise return \"NA\")\nInput:\nProspect Website URL: https://{{ $json.Website }}\n\nProcess:\nAnalyze the Website:\n\nScrape and extract relevant information from key sections such as:\nHome page\nAbout Us\nFooter (which may contain location information)\nServices/Products pages\nMetadata and structured data (if available)\nInterpret the Data:\n\nIdentify and summarize the company description based on the extracted content.\nUse industry classification patterns to determine industry and specialties (e.g., SaaS, Real Estate, E-commerce).\nExtract or infer the country from the contact information, footer, or localized content.\nFormat the Output as JSON:\n\nEnsure all extracted data is properly structured.\nIf any information is not found, return \"NA\" for that field.\nOutput Format (JSON):\njson\nCopy\nEdit\n{\n  \"company_name\": \"Example Corp\",\n  \"company_description\": \"A leading provider of AI-powered automation solutions for businesses.\",\n  \"country\": \"United States\",\n  \"industry\": \"Software & AI\",\n  \"specialties\": [\"Automation\", \"AI Development\", \"Business Intelligence\"],\n  \"website\": {{ $json.Website }}\n}\nIf data is missing:\n\njson\nCopy\nEdit\n{\n  \"company_name\": \"Example Corp\",\n  \"company_description\": \"NA\",\n  \"country\": \"NA\",\n  \"industry\": \"NA\",\n  \"specialties\": \"NA\",\n  \"website\": \"NA\"\n}\nInstructions for the AI:\nPrioritize accuracy by cross-referencing multiple sections of the website.\nDo not guess information—return \"NA\" if the data cannot be confidently extracted.\nEnsure the JSON format is always valid and structured properly. always give a JSON.\nKeep responses concise while maintaining relevance.\n",
+              "role": "system"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        400,
+        624
+      ],
+      "id": "372f2e63-441f-43dc-b7ca-6f5c41fa7e9c",
+      "name": "OpenAI"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1264,
+        464
+      ],
+      "id": "72f22e54-e5bc-4481-bd3d-7b39065d0d2e",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Prospect’s Information\n\nName: {{ $json.name || $('Merge3').item.json.message.content.company_name || \"NA\" }}\nDescription: {{ $json.description || $('Merge3').item.json.message.content.company_description || \"NA\" }}\nCountry: {{ $json.locations[0].country || $('Merge3').item.json.message.content.country || \"NA\" }}\nIndustry: {{ $json.industry || $('Merge3').item.json.message.content.industry || \"NA\" }}\nSpecialties: {{ $json.specialities || $('Merge3').item.json.message.content.specialities || \"NA\" }}\n\nInstructions\n\nQuery the vector database for ICP data (ask: “What is my ideal target ICP? Please summarize to compare with my prospect.”)\nCompare this prospect to the ICP (size, industry, pain points, etc.).\nReturn a single JSON with:\n{\n  \"lead_potential\": \"High\" | \"Medium\" | \"Low\",\n  \"lead_grade\": <decimal>\n}\nNo extra keys, text, or wrapping.",
+        "options": {
+          "systemMessage": "=You are an AI Lead Qualification Agent for cold outreach.\nYour goal: Identify potential leads, not eliminate them based on rigid ICP matching. The ICP is a reference, not a strict rulebook.\n\nProcess\nOur Company information: pitching cold outreach skool community which teaches client acquisition, copywriting frameworks, modern multi-channel outreach, cold email mastery, linkedin playbook, B2B guide, reddit funnel, etc to GTM and SDR BDR and sales executives without making the copy feel like I am pitching my skool community to them.\n\nCompare the Prospect to the ICP, analyzing:\nCompany size (but medium & larger companies can still be valid if other factors align)\nIndustry (does it operate in or near the target sectors?)\nPain points/needs (could they benefit from our solution?)\nServices/offerings (is there synergy?)\nUse cases/attributes (are they running outreach or in a digital industry?)\nAssign Scores:\nlead_potential: \"High\", \"Medium\", or \"Low\"\nlead_grade: Decimal from 0.0–10.0\nPrioritize \"Medium\" or \"High\" if any relevant factor aligns, even partially.\nOnly use \"Low\"/0.0 if there's no fit at all (wrong industry, B2C-only, no digital presence).\nFinal Output (Strict Format)\n\nReturn a single JSON object with exactly:\n{\n  \"lead_potential\": \"High\" | \"Medium\" | \"Low\",\n  \"lead_grade\": <decimal>\n}\nNo extra text, keys, or code blocks.\n\nImportant Adjustments\nIf the country is ICP-aligned, that alone is a signal for Medium+.\nIf company size is larger than the ICP, it’s still valid unless it contradicts other key factors.\nIf the industry and description indicate outreach potential, assume Medium or better.\nIf specialties and description give enough personalization opportunities, default to at least Medium.\nNever default to \"Low\" just because it’s not an \"ideal\" match—determine if they could be a good lead.\n\nProspect’s Information\n\nName: {{ $json.name || $('Merge3').item.json.message.content.company_name || \"NA\" }}\nDescription: {{ $json.description || $('Merge3').item.json.message.content.company_description || \"NA\" }}\nCountry: {{ $json.locations[0].country || $('Merge3').item.json.message.content.country || \"NA\" }}\nIndustry: {{ $json.industry || $('Merge3').item.json.message.content.industry || \"NA\" }}\nSpecialties: {{ $json.specialities || $('Merge3').item.json.message.content.specialities || \"NA\" }}\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1344,
+        288
+      ],
+      "id": "01f33c51-721d-492a-8506-c0e2fed53136",
+      "name": "RAG_QUALIFY",
+      "retryOnFail": false,
+      "maxTries": 2,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get all incoming items\nconst items = $input.all();\n\n// Prepare an array for the new output\nconst newItems = [];\n\nfor (let i = 0; i < items.length; i++) {\n  const currentItem = items[i];\n  \n  // Grab the raw JSON string in currentItem.json.output\n  const rawOutput = currentItem.json.output;\n\n  // Attempt to parse it\n  let parsed;\n  try {\n    parsed = JSON.parse(rawOutput);\n  } catch (error) {\n    parsed = { error: error.message };\n  }\n\n  // Push the parsed result as a new item\n  newItems.push({ json: parsed });\n}\n\n// Return all newly processed items\nreturn newItems;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        288
+      ],
+      "id": "b990cd4b-4381-4b40-9a67-9d4c0b2e21a2",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1872,
+        512
+      ],
+      "id": "12bc38ca-7775-45b8-a40c-7da64b8e3811",
+      "name": "OpenAI Chat Model1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.instantly.ai/api/v2/leads",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "campaign",
+              "value": "b26e451b-c363-4715-b1ed-48f536f78f37"
+            },
+            {
+              "name": "email",
+              "value": "={{ $('Google Sheets Trigger1').item.json.Emails }}"
+            },
+            {
+              "name": "website",
+              "value": "={{ $('Google Sheets Trigger1').item.json.Website }}"
+            },
+            {
+              "name": "first_name",
+              "value": "={{ $('Google Sheets Trigger1').item.json['first name'] }}"
+            },
+            {
+              "name": "last_name",
+              "value": "={{ $('Google Sheets Trigger1').item.json['last name'] }}"
+            },
+            {
+              "name": "pl_value_lead",
+              "value": "={{ $('Google Sheets Trigger1').item.json['qualification potential'] }}"
+            },
+            {
+              "name": "custom_variables",
+              "value": "={{ {\n\"video\": $json['Video Html'],\n\"icebreaker\": $json.Icebreaker\n} }}"
+            },
+            {
+              "name": "company_name",
+              "value": "={{ $('Google Sheets Trigger1').item.json['company name'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2688,
+        496
+      ],
+      "id": "0462cbf7-5f62-4850-857b-f87aa6c3cbc0",
+      "name": "Instantly_Add_Lead",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://server.smartlead.ai/api/v1/campaigns/1704516/leads",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  \"lead_list\": [\n    {\n      \"first_name\": $('Google Sheets2').item.json['first name'],\n      \"last_name\": $('Google Sheets2').item.json['last name'],\n      \"email\": $('Google Sheets2').item.json.Emails,\n      \"company_name\": $('Google Sheets2').item.json['company name'],\n      \"website\": $json.Website,\n      \"location\": $('Google Sheets2').item.json.country,\n      \"custom_fields\": {\n        \"video\": $json['Video Html'],\n        \"icebreaker\": $('Icebreakers').item.json.output\n      },\n      \"linkedin_profile\": $json['linkedin url'],\n      \"company_url\": $json.company_linkedin\n    }\n  ],\n  \"settings\": {\n    \"ignore_global_block_list\": true,\n    \"ignore_unsubscribe_list\": true,\n    \"ignore_duplicate_leads_in_other_campaign\": false\n  }\n}\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2672,
+        288
+      ],
+      "id": "d0e93669-c657-4b90-9a53-acb58aa2a57e",
+      "name": "Smartlead_Add_Lead"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "22b48f54-682b-4fa0-91a3-944734cd2f3d",
+              "leftValue": "={{ $json.company_linkedin }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "45b7b982-c7fc-4c65-bbbd-e88923894c67",
+              "leftValue": "={{ $json.company_linkedin }}",
+              "rightValue": "www.linkedin.com/company",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -224,
+        96
+      ],
+      "id": "7d25a98d-7da5-43cd-bd0e-d731611fa740",
+      "name": "If1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        64
+      ],
+      "id": "39f7fae5-73ad-40c6-a374-658251223f9f",
+      "name": "Wait4",
+      "webhookId": "be28fef4-78dd-478a-a01d-4b19b9aa351a"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        240,
+        432
+      ],
+      "id": "9c69e74b-a976-4b5f-bb3c-1785fc487eb7",
+      "name": "Loop Over Items4"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        752,
+        704
+      ],
+      "id": "af8e57d5-f192-4ad6-bcd2-9a7e187054f0",
+      "name": "Wait5",
+      "webhookId": "c60066bb-2573-4712-9667-73aa2d41bd40"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        240,
+        -176
+      ],
+      "id": "54bf71cd-b6c0-496a-992b-c2b5e2c3bf90",
+      "name": "Loop Over Items5",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1120,
+        288
+      ],
+      "id": "e5f4af07-5719-42ae-a2b0-22a07eb00667",
+      "name": "Merge3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6a933829-3362-4cbc-b854-13247e35af58",
+              "leftValue": "={{ $('OpenAI').item.json.message.content.company_name }}",
+              "rightValue": "NA",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        608,
+        416
+      ],
+      "id": "3f53a7c9-7a74-41ab-830e-4de9755099ed",
+      "name": "Filter3"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1_MtCy0V_JZiZNCnXjlBjQrCNcZWUyVLUVjqi8GcWdps",
+          "mode": "list",
+          "cachedResultName": "scrape google for linkedin url",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_MtCy0V_JZiZNCnXjlBjQrCNcZWUyVLUVjqi8GcWdps/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_MtCy0V_JZiZNCnXjlBjQrCNcZWUyVLUVjqi8GcWdps/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "qualify grade": "={{ $('Code').item.json.lead_grade }}",
+            "qualification potential": "={{ $('Code').item.json.lead_potential }}",
+            "company description": "={{ $('Merge3').item.json.description || $('Filter3').item.json.message.content.company_description || \"NA\" }}",
+            "industry": "={{ $('Merge3').item.json.industry || $('Filter3').item.json.message.content.industry || \"NA\" }}",
+            "company size on linkedin": "={{ $('Merge3').item.json.company_size_on_linkedin || \"NA\" }}",
+            "country": "={{ $('Merge3').item.json.hq.country || $('Filter3').item.json.message.content.country || \"NA\" }}",
+            "specialities": "={{ $('Merge3').item.json.specialities || $('Filter3').item.json.message.content.specialities || \"NA\" }}",
+            "updates": "={{ $('Merge3').item.json.updates[0] || \"NA\" }}",
+            "follower count": "={{ $('Merge3').item.json.follower_count || \"NA\" }}",
+            "linkedin url": "={{ $('Enrich Prospects').item.json.linkedin }}",
+            "icebreaker": "={{ $json.output }}",
+            "first name": "={{ $('GetCompanyName').item.json.first_name }}",
+            "last name": "={{ $('GetCompanyName').item.json.last_name }}",
+            "Website": "={{ $('Enrich Prospects').item.json.website }}",
+            "nb of empolyees": "={{ $('Enrich Prospects').item.json.nb_employees }}",
+            "company_linkedin": "={{ $('Enrich Prospects').item.json.company_linkedin }}",
+            "Emails": "={{ $('Enrich Prospects').item.json.email[0].email }}",
+            "company name": "={{ $('GetCompanyName').item.json.experiences[0].company }}",
+            "title": "={{ $('Wait3').item.json.occupation }}"
+          },
+          "matchingColumns": [
+            "linkedin url"
+          ],
+          "schema": [
+            {
+              "id": "linkedin url",
+              "displayName": "linkedin url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Emails",
+              "displayName": "Emails",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company_linkedin",
+              "displayName": "company_linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nb of empolyees",
+              "displayName": "nb of empolyees",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "first name",
+              "displayName": "first name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "last name",
+              "displayName": "last name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company name",
+              "displayName": "company name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "qualify grade",
+              "displayName": "qualify grade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "qualification potential",
+              "displayName": "qualification potential",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company description",
+              "displayName": "company description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "industry",
+              "displayName": "industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company size on linkedin",
+              "displayName": "company size on linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "specialities",
+              "displayName": "specialities",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updates",
+              "displayName": "updates",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "follower count",
+              "displayName": "follower count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "icebreaker",
+              "displayName": "icebreaker",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Lead added to email outreach tool",
+              "displayName": "Lead added to email outreach tool",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2224,
+        288
+      ],
+      "id": "c0858b41-915d-4c2e-a7c0-86f1e53177c2",
+      "name": "Google Sheets2",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2432,
+        288
+      ],
+      "id": "8f00be77-5e84-4351-a8d2-9f2d062ff4a0",
+      "name": "Loop Over Items6"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3568,
+        288
+      ],
+      "id": "8d457d41-d154-4382-81b8-9116422101c2",
+      "name": "Wait6",
+      "webhookId": "68120551-2ea2-44ef-94b4-96f8923b0d92"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1_MtCy0V_JZiZNCnXjlBjQrCNcZWUyVLUVjqi8GcWdps",
+          "mode": "list",
+          "cachedResultName": "scrape google for linkedin url",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_MtCy0V_JZiZNCnXjlBjQrCNcZWUyVLUVjqi8GcWdps/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_MtCy0V_JZiZNCnXjlBjQrCNcZWUyVLUVjqi8GcWdps/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "linkedin url": "={{ $('Enrich Prospects').item.json.linkedin }}",
+            "Lead added to email outreach tool": "={{ ($json.status == \"1\" || $json.ok == true) ? \"YES\" : \"NO\" }}"
+          },
+          "matchingColumns": [
+            "linkedin url"
+          ],
+          "schema": [
+            {
+              "id": "linkedin url",
+              "displayName": "linkedin url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Emails",
+              "displayName": "Emails",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company_linkedin",
+              "displayName": "company_linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nb of empolyees",
+              "displayName": "nb of empolyees",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "first name",
+              "displayName": "first name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last name",
+              "displayName": "last name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company name",
+              "displayName": "company name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "qualify grade",
+              "displayName": "qualify grade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "qualification potential",
+              "displayName": "qualification potential",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company description",
+              "displayName": "company description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "industry",
+              "displayName": "industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company size on linkedin",
+              "displayName": "company size on linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "specialities",
+              "displayName": "specialities",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updates",
+              "displayName": "updates",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "follower count",
+              "displayName": "follower count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "icebreaker",
+              "displayName": "icebreaker",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead added to email outreach tool",
+              "displayName": "Lead added to email outreach tool",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2880,
+        288
+      ],
+      "id": "88b515a9-6e5b-4a0e-948c-67dd002075be",
+      "name": "Google Sheets1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.heyreach.io/api/public/campaign/AddLeadsToCampaign",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-KEY",
+              "value": "dwAWTd05budmOYB0eAL4bgaERFMvthdEaRqyIAao="
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "text/plain"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"campaignId\": 115122,\n    \"accountLeadPairs\": [\n        {\n            \"linkedInAccountId\": 71043,\n            \"lead\": {\n                \"firstName\": \"{{ $json['first name'] }}\",\n                \"lastName\": \"{{ $json['last name'] }}\",\n                \"location\": \"{{ $json.country }}\",\n                \"summary\": \"{{ $json.title }} @ {{ $json['company name'] }}\",\n                \"companyName\": \"{{ $json['company name'] }}\",\n                \"position\": \"{{ $json.title }}\",\n                \"about\": \"{{ $json['company description'] }}\",\n                \"emailAddress\": \"{{ $json.Emails }}\",\n                \"profileUrl\": \"https://{{ $json['linkedin url'] }}\"\n            }\n        }\n    ]\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3088,
+        288
+      ],
+      "id": "1591ffca-285e-4943-aabe-68208b05a63b",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1_MtCy0V_JZiZNCnXjlBjQrCNcZWUyVLUVjqi8GcWdps",
+          "mode": "list",
+          "cachedResultName": "scrape google for linkedin url",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_MtCy0V_JZiZNCnXjlBjQrCNcZWUyVLUVjqi8GcWdps/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_MtCy0V_JZiZNCnXjlBjQrCNcZWUyVLUVjqi8GcWdps/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "linkedin url": "={{ $('Enrich Prospects').item.json.linkedin }}",
+            "Lead added to email outreach tool": "=",
+            "added to linkedin campaign?": "={{ ($json.status == \"1\" || $json.ok == true) ? \"YES\" : \"NO\" }}"
+          },
+          "matchingColumns": [
+            "linkedin url"
+          ],
+          "schema": [
+            {
+              "id": "linkedin url",
+              "displayName": "linkedin url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Emails",
+              "displayName": "Emails",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company_linkedin",
+              "displayName": "company_linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nb of empolyees",
+              "displayName": "nb of empolyees",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "first name",
+              "displayName": "first name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last name",
+              "displayName": "last name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company name",
+              "displayName": "company name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "qualify grade",
+              "displayName": "qualify grade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "qualification potential",
+              "displayName": "qualification potential",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company description",
+              "displayName": "company description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "industry",
+              "displayName": "industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company size on linkedin",
+              "displayName": "company size on linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "specialities",
+              "displayName": "specialities",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "updates",
+              "displayName": "updates",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "follower count",
+              "displayName": "follower count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "icebreaker",
+              "displayName": "icebreaker",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead added to email outreach tool",
+              "displayName": "Lead added to email outreach tool",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "added to linkedin campaign?",
+              "displayName": "added to linkedin campaign?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3328,
+        288
+      ],
+      "id": "72963a76-1b23-4ae9-aa73-4399c28a07ca",
+      "name": "Google Sheets3"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -2704,
+        624
+      ],
+      "id": "87458d9d-40df-4183-93da-bba53228ac08",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -2336,
+        752
+      ],
+      "id": "9b94739e-aa1b-4575-968c-606c9bd0d22d",
+      "name": "Wait1",
+      "webhookId": "1a8b8ceb-4343-495a-9ea4-a69dfee58ecf"
+    },
+    {
+      "parameters": {
+        "url": "=https://www.googleapis.com/customsearch/v1?key=AIzaSyAISVEM3abjB7hIFc2hAS3F5sVqs1ZH9Ks&cx=b65d53e4924ec4488",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "=Lead Generation Agency New York"
+            },
+            {
+              "name": "start",
+              "value": "={{ $('Page').item.json.start }}"
+            },
+            {
+              "name": "num",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -2528,
+        752
+      ],
+      "id": "e4c106bd-1143-471c-aea4-af022b2b5642",
+      "name": "getLinkedinProfile1"
+    },
+    {
+      "parameters": {
+        "additionalFields": {
+          "company": "={{ $json.experiences[0].company }}",
+          "country": "={{ $json.country_full_name }}",
+          "first_name": "={{ $json.first_name }}",
+          "full_name": "={{ $json.full_name }}",
+          "last_name": "={{ $json.last_name }}",
+          "linkedin": "={{ $('Filter1').item.json.link }}"
+        },
+        "options": {
+          "waitTime": 245
+        }
+      },
+      "type": "n8n-nodes-base.dropcontact",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        304
+      ],
+      "id": "3f87229f-b1b5-4bbb-b787-d1eb391829ab",
+      "name": "Enrich Prospects"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=My business Usp*\n\nThe company skool specializes in enhancing cold outreach through advanced personalization using AI-driven tools, including personalized videos, sales pages, and email writing. Their unique selling proposition is the ability to scale outreach efforts with tailored content that improves engagement and conversion rates.\n\n\nYour prompt*\n\nCreate an icebreaker starting with \"I know you are tired of automated emails... so to prove you this email is not I can tell you that I love ... (find something very specific about the web design of the website. Be the more specific you can be it needs to be like a detail you found inside the landing page that stand out from other websites.) One sentence only as it’s going to be used as an icebreaker in the start of a cold email. Delete all superfluous information.\n\nReturn a single line.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.8,
+      "position": [
+        1872,
+        288
+      ],
+      "id": "4b3adcc0-c1af-4539-ab67-859fc4494da9",
+      "name": "Icebreakers"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1fFKgpNlue5S0ssKkaKNtdHT9In3x-_xUfZwUyhhQKBg",
+          "mode": "list",
+          "cachedResultName": "No Found Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fFKgpNlue5S0ssKkaKNtdHT9In3x-_xUfZwUyhhQKBg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fFKgpNlue5S0ssKkaKNtdHT9In3x-_xUfZwUyhhQKBg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID": "={{ $json.request_id?.toString() || \"NA\" }}",
+            "last name": "={{ $json['last name'] }}",
+            "company name": "={{ $json['company name'] }}",
+            "linkedin url": "={{ $json['linkedin url'] }}",
+            "first name": "={{ $json['first name'] }}"
+          },
+          "matchingColumns": [
+            "linkedin url"
+          ],
+          "schema": [
+            {
+              "id": "linkedin url",
+              "displayName": "linkedin url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Emails",
+              "displayName": "Emails",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company_linkedin",
+              "displayName": "company_linkedin",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nb of empolyees",
+              "displayName": "nb of empolyees",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "first name",
+              "displayName": "first name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "last name",
+              "displayName": "last name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company name",
+              "displayName": "company name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -800,
+        -16
+      ],
+      "id": "4bdd3b08-bde5-4e13-afc0-0d16c4b4b187",
+      "name": "NoFoundLeads"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Loop Over Items1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "getLinkedinProfile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Test workflow’": {
+      "main": [
+        [
+          {
+            "node": "Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Page": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "filterResult": {
+      "main": [
+        [
+          {
+            "node": "Filter1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "filterResult",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "getLinkedinProfile": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "NoFoundLeads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GetCompanyName": {
+      "main": [
+        [
+          {
+            "node": "Wait3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items2": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enrich Prospects",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items3": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "GetCompanyName",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GetCompanyInfos": {
+      "main": [
+        [
+          {
+            "node": "Wait4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Wait5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "RAG_QUALIFY",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RAG_QUALIFY": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Icebreakers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Icebreakers",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Smartlead_Add_Lead": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait4": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items4": {
+      "main": [
+        [
+          {
+            "node": "Filter3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait5": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items5": {
+      "main": [
+        [
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "GetCompanyInfos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge3": {
+      "main": [
+        [
+          {
+            "node": "RAG_QUALIFY",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter3": {
+      "main": [
+        [
+          {
+            "node": "Merge3",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Google Sheets2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items6": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Smartlead_Add_Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait6": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets3": {
+      "main": [
+        [
+          {
+            "node": "Wait6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ],
+        [
+          {
+            "node": "getLinkedinProfile1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "getLinkedinProfile1": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Prospects": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Icebreakers": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "43bcf42c-b47d-4145-aac0-2d7cd895fe92",
+  "meta": {
+    "instanceId": "479bd9a16e7cf4f9ed772150bb58e35e9dbe1a551bce4423e1754d9975277f1a"
+  },
+  "id": "uYJ92KnP8n1C3Uck",
+  "tags": [
+    {
+      "createdAt": "2025-10-03T15:03:11.459Z",
+      "updatedAt": "2025-10-03T15:03:11.459Z",
+      "id": "mkQKZtjwg2NJNQDE",
+      "name": "Company research gen"
+    }
+  ]
+}

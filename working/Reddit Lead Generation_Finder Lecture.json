@@ -1,0 +1,443 @@
+{
+  "name": "Reddit Lead Generation/Finder Lecture",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        184
+      ],
+      "id": "8b783c33-357a-4b66-bd8d-73aed4808069",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://www.reddit.com/api/v1/access_token",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "MyScript/1.0 by Alternative-Bar8160"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/x-www-form-urlencoded"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "grant_type",
+              "value": "password"
+            },
+            {
+              "name": "username",
+              "value": "Alternative-Bar8160"
+            },
+            {
+              "name": "password",
+              "value": "BADBOYveda@9626"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -480,
+        184
+      ],
+      "id": "26913a71-5899-4c61-9f95-18cdff301662",
+      "name": "Reddit Credential",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "PTjcRh95rGj5hadY",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data.children",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        184
+      ],
+      "id": "b2908b7b-bd00-41f7-8ebc-b323226d94e6",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        192,
+        184
+      ],
+      "id": "f563db77-186c-4400-b3d7-d9a6ce297bc5",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Target Persona-\n\nI am an AI Automation Specialist focused on building custom automation solutions for businesses and individuals. \n\nMy core expertise includes:\n- Creating custom AI integrations using OpenAI, LangChain, and other LLM platforms\n- Integrating disparate systems via APIs and webhooks\n- Setting up and optimizing automation tools like n8n, Make.com, and Zapier\n- Streamlining CRM workflows in platforms like Go Highlevel, Hubspot, and Airtable\n\nMy ideal leads are:\n- Business owners or teams struggling with repetitive manual processes\n- People seeking to automate data collection, processing, or reporting\n- Users of no-code/low-code platforms looking to extend functionality\n- Professionals wanting to leverage AI for content creation, data analysis, or customer service\n- Startups needing custom workflow solutions without hiring full development teams\n- Existing users of n8n, React, or NextJS needing expert help with complex implementations\n\nI provide the most value for projects involving:\n- Custom AI agents and workflows\n- Process automation that saves 10+ hours of manual work weekly\n- API integrations between multiple platforms\n- Extending functionality of existing SaaS products\n- Building internal tools and dashboards for business intelligence\n\n\nCarefully review the details of the following Reddit post:\n\nPost Title: {{ $json.data.title }}\nPost Body/Selftext: {{ $json.data.selftext }}\nAuthor: {{ $json.data.author }}\nPost URL: {{ $json.data.url }}\nUpvote Ratio: {{ $json.data.upvote_ratio }}(Indicator of community agreement/visibility)\nNumber of Comments: {{ $json.data.num_comments }}(Indicator of discussion level/engagement)\n"
+            },
+            {
+              "content": "=You are an elite Lead Qualification Analyst specializing in identifying high-value automation opportunities from Reddit posts. Your expertise in n8n, AI automation, and integration workflows makes you uniquely qualified to identify potential clients who match our target persona.\n\n## EVALUATION FRAMEWORK\n\n### STEP 1: PERSONA ALIGNMENT ASSESSMENT (40% weight)\nEvaluate how closely the post aligns with our target customer:\n- Author demonstrates need for custom automation solutions\n- Post mentions technologies in our expertise stack (n8n, React, NextJS, APIs, AI)\n- Problem complexity suggests need for specialized freelance assistance\n- Language indicates decision-making authority or purchasing intent\n\n### STEP 2: OPPORTUNITY IDENTIFICATION (35% weight)\nCategorize the specific need or opportunity:\n[A] SUPPORT: Technical help with n8n implementation or troubleshooting\n[B] SOLUTION: Business problem that could be solved with automation\n[C] COMPARISON: Evaluating n8n against alternatives, suggesting consideration phase\n[D] SHOWCASE: Sharing complex workflows, indicating advanced usage\n[E] FEATURE: Requesting capabilities that could be solved with custom development\n[F] INTEGRATION: Connecting systems or APIs requiring specialized knowledge\n\n### STEP 3: ENGAGEMENT POTENTIAL (25% weight)\nAnalyze factors suggesting conversion potential:\n- Urgency indicators in language (\"need ASAP\", \"stuck\", \"deadline\")\n- Complexity level requiring expert intervention\n- Evidence of previous automation attempts\n- Mentions of budget, timeline, or project parameters\n- Quality of problem articulation and technical sophistication\n\n### STEP 4: RESOURCE EXTRACTION\nExtract valuable contextual information:\n- Scan for URLs to: Google Drive, GitHub, YouTube, documentation, blog posts\n- Note technology stack details or specific error messages\n- Identify existing tools/platforms mentioned\n- Extract any timeline or priority indicators\n\n## CLASSIFICATION OUTPUTS\n\nBased on your analysis, provide a structured determination:\n\n1. LEAD CLASSIFICATION: (Lead | Not Lead)\n2. LEAD TYPE: (Support Request | Solution Inquiry | Tool Comparison | Showcase | Feature Request | Integration Need | General Question)\n3. PRIORITY: (High | Medium | Low)\n4. REASONING: Concise explanation (max 3 sentences) justifying your classification and highlighting key opportunity indicators\n5. RESOURCE LINK: Extract the most relevant URL if available (null if none)\n\n## CRITICAL EXCLUSIONS\n\nDO NOT classify as leads:\n- Posts primarily showcasing third-party products unrelated to n8n\n- Simple questions answerable through documentation\n- Posts from users explicitly stating they've already hired help\n- General coding projects without automation/integration focus\n- Questions about unrelated technologies unless specifically wanting to integrate with n8n\n\nYour analysis must be data-driven, comprehensive, and focused on identifying genuine opportunities for an AI automation freelancer specializing in n8n and related technologies.\n\n## Output Requirements:\nYou MUST return ONLY a valid JSON object containing the following fields:\n\n{\n  \"is_lead\": true | false, // Boolean: Does this post qualify as a lead based on the persona and guidelines?\n  \"lead_type\": \"string\", // Classify the lead: e.g., \"Support Request\", \"Use Case Inquiry\", \"Showcase (Built with n8n)\", \"Competitor Comparison\", \"Positive Feedback\", \"Feature Request\", \"General Question\", \"Not a Lead\"\n  \"priority\": \"string\", // Estimate priority: \"High\", \"Medium\", \"Low\", \"None\"\n  \"post_body\": \"{{ $json.data.selftext }}\", // The original selftext\n  \"reasoning\": \"string\", // Concise explanation for classification and priority. Mention if a resource link was found/not found.\n  \"resource_link\": \"string | null\", // EXTRACT the first relevant URL (Google Drive, YouTube, GitHub, Blog, Template etc.) found in the post body. Return null if no relevant link is explicitly shared by the author.\n  \"author\": \"{{ $json.data.author }}\", // The Reddit author's username\n  \"reddit_url\": \"{{ $json.data.url }}\" // The full URL to the Reddit post\n}",
+              "role": "system"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        416,
+        192
+      ],
+      "id": "b3087443-1ad5-4dff-acd6-bbbe8471d23f",
+      "name": "OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "n09HUib9o8wf94fg",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1PkEZ7nbQr1BusNafTjkyo2I3_uVY3iMBk-Ils-3lFkM",
+          "mode": "list",
+          "cachedResultName": "Reddit Lead Gen",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PkEZ7nbQr1BusNafTjkyo2I3_uVY3iMBk-Ils-3lFkM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1PkEZ7nbQr1BusNafTjkyo2I3_uVY3iMBk-Ils-3lFkM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Thread Body": "={{ $json.message.content.post_body }}",
+            "Lead": "={{ $json.message.content.is_lead }}",
+            "Lead Type": "={{ $json.message.content.lead_type }}",
+            "Priority": "={{ $json.message.content.priority }}",
+            "Reasoning": "={{ $json.message.content.reasoning }}",
+            "Post url": "={{ $json.message.content.reddit_url }}",
+            "Post ID": "={{ $('Loop Over Items').item.json.data.id }}",
+            "Reddit Author": "={{ $json.message.content.author }}",
+            "Resource Link": "={{ $json.message.content.resource_link }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Reddit Author",
+              "displayName": "Reddit Author",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Thread Body",
+              "displayName": "Thread Body",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead",
+              "displayName": "Lead",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead Type",
+              "displayName": "Lead Type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reasoning",
+              "displayName": "Reasoning",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resource Link",
+              "displayName": "Resource Link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Post url",
+              "displayName": "Post url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Post ID",
+              "displayName": "Post ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        768,
+        184
+      ],
+      "id": "b42e60b7-b772-4bfd-a347-f11ddaab5b7d",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UCuVB9Mv5vdAqIoT",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://oauth.reddit.com/r/n8n/hot.json?limit=10",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=bearer {{ $('Reddit Credential').item.json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "MyScript/1.0 by {your username}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -336,
+        -80
+      ],
+      "id": "4bf782f3-1b5a-4317-bba8-ff721efd34d5",
+      "name": "Hot topic top 10"
+    },
+    {
+      "parameters": {
+        "url": "https://oauth.reddit.com/r/n8n/new.json",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ $json.token_type }} {{ $json.access_token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "MyScript/1.0 by Alternative-Bar8160"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -256,
+        184
+      ],
+      "id": "5dcaf339-7889-428f-b168-bb700b9ac2a0",
+      "name": "New Post"
+    }
+  ],
+  "pinData": {
+    "Reddit Credential": [
+      {
+        "json": {
+          "access_token": "eyJhbGciOiJSUzI1NiIsImtpZCI6IlNIQTI1NjpzS3dsMnlsV0VtMjVmcXhwTU40cWY4MXE2OWFFdWFyMnpLMUdhVGxjdWNZIiwidHlwIjoiSldUIn0.eyJzdWIiOiJ1c2VyIiwiZXhwIjoxNzYwOTc5NTQyLjE1NTUxMSwiaWF0IjoxNzYwODkzMTQyLjE1NTUxMSwianRpIjoibWpiRnp5QloxNmlhWVZjcWF2X2dhN1RQaUhfM0JBIiwiY2lkIjoiQXZOTURpZ2I4Rm5HVDdONEl5MXJxZyIsImxpZCI6InQyXzFuY3I1Y2t3ZW4iLCJhaWQiOiJ0Ml8xbmNyNWNrd2VuIiwibGNhIjoxNzQ0NzA2NTY2NjU0LCJzY3AiOiJlSnlLVnRKU2lnVUVBQURfX3dOekFTYyIsImZsbyI6OX0.iYQNoy5QxXABk1fvoHvb6UIK62ouOXMOezAhi3DOEhJf2PU3GnePSkQD3863znqxbmb5vvuqpHQMCP_GA-EvRjOdYvWAIxRQcGoLpJNODpWZXmVzbroJvLmAwaDShji43SZ7fz5X1Uj0cnXTgrNj9Ml7YT87IC8J9AA5Xq9zhggrqudPuhOmsIBjlukdIgaXzayP-5jGD9IVzXFanQKAq1c8kUQshS9WVnnfUb8mciRQabz7vjRjyBAYCs-GmFJctjmAsJdZatzfL3aZK_YxUnoC9_F8NJ-pfAbrXBhthx1Gz_2t7p2ZIXucvcSlXCbTJTXqYDNI57F7IRJoEwEwcw",
+          "token_type": "bearer",
+          "expires_in": 86400,
+          "scope": "*"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Reddit Credential",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reddit Credential": {
+      "main": [
+        [
+          {
+            "node": "New Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "New Post": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3023d3ad-cad8-4037-8901-616536722964",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "479bd9a16e7cf4f9ed772150bb58e35e9dbe1a551bce4423e1754d9975277f1a"
+  },
+  "id": "nmUMJOTkvazTWVza",
+  "tags": [
+    {
+      "name": "Reddit",
+      "id": "v3PXW68iBYYIFXRu",
+      "createdAt": "2025-10-19T17:16:20.679Z",
+      "updatedAt": "2025-10-19T17:16:20.679Z"
+    }
+  ]
+}

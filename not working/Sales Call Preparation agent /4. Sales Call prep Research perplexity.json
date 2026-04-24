@@ -1,0 +1,156 @@
+{
+  "name": "4. Sales Call prep Research perplexity",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.perplexity.ai/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"messages\": [\n    {\n      \"content\": \"search for the latest news in english about {{ $json.query }}\",\n      \"role\": \"user\"\n    }\n  ],\n  \"model\": \"sonar\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -400,
+        16
+      ],
+      "id": "0ef5b74a-84d7-4876-8ace-62126292208b",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "6WqqqsDui9hUSCoR",
+          "name": "Header Auth account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "decda9c2-8c96-41be-a9c8-cd222d0488c4",
+              "name": "reponse",
+              "value": "={{ $json.choices[0].message.content }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -176,
+        -80
+      ],
+      "id": "5bf21c06-b826-47db-a34d-a16fb750b18e",
+      "name": "Reponse"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7d91fee9-ffc4-4217-a4e3-eb1dda54b11b",
+              "name": "reponse",
+              "value": "An error has occurred. Try again",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -176,
+        112
+      ],
+      "id": "f1460903-1f8a-4e57-92ee-2333df32e696",
+      "name": "Retenter"
+    },
+    {
+      "parameters": {
+        "content": "Research Company using Perplexity",
+        "height": 440,
+        "width": 860,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -784,
+        -176
+      ],
+      "typeVersion": 1,
+      "id": "0f3d917b-ee77-4c8e-92f5-2c62a04c7607",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -624,
+        16
+      ],
+      "id": "97d716ba-b4ca-42e9-bd04-aa9e3a472150",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Reponse",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Retenter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f87d68d6-4121-40c7-8e58-10a7d3216167",
+  "meta": {
+    "instanceId": "479bd9a16e7cf4f9ed772150bb58e35e9dbe1a551bce4423e1754d9975277f1a"
+  },
+  "id": "X2zuP2OA6MGNCnGC",
+  "tags": [
+    {
+      "name": "Sales call agent prep",
+      "id": "uGuOKvBmiJYE1Slk",
+      "createdAt": "2025-10-19T10:39:52.870Z",
+      "updatedAt": "2025-10-19T10:39:52.870Z"
+    }
+  ]
+}

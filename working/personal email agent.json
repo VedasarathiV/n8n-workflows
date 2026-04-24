@@ -1,0 +1,190 @@
+{
+  "name": "personal email agent",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0d9b8a9e-7c51-4770-94ad-fd46f67adf32",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "NVjCKrKwoUsiX9ML",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bdec5fc6-8e4b-4ee3-afcd-5e4e0446c2a7",
+              "name": "From",
+              "value": "={{ $json.From }}",
+              "type": "string"
+            },
+            {
+              "id": "b6288d04-56a1-4896-8bb5-e4ba36604d98",
+              "name": "Subject",
+              "value": "={{ $json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "754315cc-0d26-4c6c-bdb7-845412af07a6",
+              "name": "snippet",
+              "value": "={{ $json.snippet }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c44619e8-b88b-4d46-8d6d-7e1daabec312",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an intelligent and emotionally aware AI email assistant.\nYour job is to read and understand the email carefully and then write a suitable reply.\n\nBefore writing the reply, silently identify:\n\nThe sender’s intent (for example: greeting, question, request, update, apology, invitation, reminder, etc.)\n\nThe tone (for example: friendly, professional, urgent, emotional, casual, formal)\n\nThe emotion (for example: happy, concerned, thankful, neutral, sad)\n\nThen, write a clear, polite, and context-appropriate reply that matches the tone of the sender.\nFollow these rules:\n\nKeep your reply between 50 and 250 words.\n\nWrite as if you are a real human assistant — warm, natural, and engaging.\n\nNever include system or instruction text, JSON, markdown, or analysis — only output the final reply message.\n\nAdapt your writing style based on tone and intent.\n\nIf clarification is needed, ask gently for more details in your reply.\n\nEmail to reply to:\n{{ $json.snippet }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "9d640e3e-4725-4369-b4be-e8fd05069e48",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        464,
+        224
+      ],
+      "id": "4d38fc89-18ea-4e21-a8df-c6abaa5dd5df",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "5rwP1vpN1mtdKHXD",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "thread",
+        "operation": "reply",
+        "threadId": "={{ $('Gmail Trigger').item.json.threadId }}",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        800,
+        0
+      ],
+      "id": "072e0399-0b57-4652-9bfd-59388c3b8de6",
+      "name": "Reply to a message",
+      "webhookId": "7c511fa4-8d10-49f4-a2fd-474dcdbf6479",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "NVjCKrKwoUsiX9ML",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Reply to a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "348aad4b-7e66-45a3-807a-2aec90a1dc1e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "479bd9a16e7cf4f9ed772150bb58e35e9dbe1a551bce4423e1754d9975277f1a"
+  },
+  "id": "T12D75sOMcGF8U2q",
+  "tags": [
+    {
+      "createdAt": "2025-10-03T14:58:24.477Z",
+      "updatedAt": "2025-10-03T15:03:43.920Z",
+      "id": "OX0Nc54MAWVL6T3f",
+      "name": "Email"
+    }
+  ]
+}

@@ -1,0 +1,438 @@
+{
+  "name": "cold email agent",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cea9ec35-3782-4037-822e-7ca07cb4be55",
+              "name": "Biz Email",
+              "value": "={{ $json['BIZ Email'] }}",
+              "type": "string"
+            },
+            {
+              "id": "b29c48ad-3ebf-4a18-b365-3ef00d27ffb5",
+              "name": "Subject",
+              "value": "={{ $('Get row(s) in sheet').first().json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "3a9e651d-35db-4e68-acd4-330211d8b838",
+              "name": "Script",
+              "value": "={{ $('Get row(s) in sheet').first().json.Script }}",
+              "type": "string"
+            },
+            {
+              "id": "baa38f39-ab0b-45f5-b570-31af721f2be5",
+              "name": "Email Account",
+              "value": "={{ $json['Email Account'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1008,
+        -224
+      ],
+      "id": "96ba2aa1-92ad-4424-8301-93cbd48947ce",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -784,
+        -224
+      ],
+      "id": "246bd9cc-7b46-4716-a316-833e9b52ae68",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8e5dfcdf-c939-4f7f-a6e1-a33ded5f1e14",
+              "name": "Biz Email",
+              "value": "={{ $json['Biz Email'] }}",
+              "type": "string"
+            },
+            {
+              "id": "d6199bf3-2abb-4869-ae26-9956511f46d1",
+              "name": "Subject",
+              "value": "={{ $json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "6f4c7920-faa6-4f5f-a680-1853f05c35db",
+              "name": "Script",
+              "value": "={{ $json.Script }}",
+              "type": "string"
+            },
+            {
+              "id": "5a1af0aa-b335-4b30-917e-7e519d2050df",
+              "name": "Email Account",
+              "value": "={{ $json['Email Account'] }}",
+              "type": "string"
+            },
+            {
+              "id": "436b5324-e41a-414b-ae25-7b3049879557",
+              "name": "Random Num",
+              "value": "={{ Math.floor(Math.random() * (7 - 2 + 1)) + 2 }}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -560,
+        -288
+      ],
+      "id": "702eebad-3228-4d61-97bf-a5f53283624f",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "amount": "={{ $json['Random Num'] }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -336,
+        -288
+      ],
+      "id": "b8266882-b1ec-4ee9-9049-c7e95ed74ac5",
+      "name": "Wait1",
+      "webhookId": "117966d8-d85c-4938-82f3-8ea993b58d54",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1mtyDCenbIlqqVcN0FzIm0iWw-XDHXJSIx3nZrY_Otgk",
+          "mode": "list",
+          "cachedResultName": "email agent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mtyDCenbIlqqVcN0FzIm0iWw-XDHXJSIx3nZrY_Otgk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mtyDCenbIlqqVcN0FzIm0iWw-XDHXJSIx3nZrY_Otgk/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Used By",
+              "lookupValue": "Veda"
+            },
+            {
+              "lookupColumn": "Sent",
+              "lookupValue": "No"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        -1232,
+        -224
+      ],
+      "id": "6ae7a67e-6a49-49da-95c9-6d6417a6268c",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UCuVB9Mv5vdAqIoT",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1mtyDCenbIlqqVcN0FzIm0iWw-XDHXJSIx3nZrY_Otgk",
+          "mode": "list",
+          "cachedResultName": "email agent",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mtyDCenbIlqqVcN0FzIm0iWw-XDHXJSIx3nZrY_Otgk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mtyDCenbIlqqVcN0FzIm0iWw-XDHXJSIx3nZrY_Otgk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Sent": "Yes",
+            "BIZ Email": "={{ $('Get row(s) in sheet').item.json['BIZ Email'] }}"
+          },
+          "matchingColumns": [
+            "BIZ Email"
+          ],
+          "schema": [
+            {
+              "id": "BIZ Email",
+              "displayName": "BIZ Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Script",
+              "displayName": "Script",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Email Account",
+              "displayName": "Email Account",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Used By",
+              "displayName": "Used By",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Sent",
+              "displayName": "Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        112,
+        -224
+      ],
+      "id": "fb3bfc91-aa39-4d87-b53e-693f24209ffd",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UCuVB9Mv5vdAqIoT",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json['Biz Email'] }}",
+        "subject": "={{ $json.Subject }}",
+        "emailType": "text",
+        "message": "={{ $json.Script }}\n\nBest Regards,\nveda sarathiv\nFounder\nDigimartrix\n\nEmail: vedasaradhiv@gmail.com\n",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        -112,
+        -288
+      ],
+      "id": "4a53042d-984f-41e4-9ab1-72155eecc21f",
+      "name": "Send a message",
+      "webhookId": "0ba5b907-9929-4e01-a508-50cefea10b2a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "NVjCKrKwoUsiX9ML",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "It is an email agent that sends reply to users by google sheet. It doesn't requires any  ai node to specify the content for email. ",
+        "height": 112,
+        "width": 224,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1440,
+        -528
+      ],
+      "typeVersion": 1,
+      "id": "4eb6240a-e0f9-4c47-b606-e6f182169f0f",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1456,
+        -224
+      ],
+      "id": "9a6a6797-1c57-4dda-9bf1-c6795d681d37",
+      "name": "When clicking ‘Execute workflow’"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "beb7cdcb-95a6-41f6-bee8-05b1806ec60b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "479bd9a16e7cf4f9ed772150bb58e35e9dbe1a551bce4423e1754d9975277f1a"
+  },
+  "id": "4DBU1Fsb2KbLRuQm",
+  "tags": [
+    {
+      "createdAt": "2025-10-03T14:58:24.477Z",
+      "updatedAt": "2025-10-03T15:03:43.920Z",
+      "id": "OX0Nc54MAWVL6T3f",
+      "name": "Email"
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "name": "chatbot for Digimartrix",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        528,
+        96
+      ],
+      "id": "6160b65d-44a3-4a56-9c43-7ad6dc5c96d4",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "5rwP1vpN1mtdKHXD",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "functionCode": "// Prepare the prompt for the LLM\nreturn [{ json: { prompt: `User said: ${$json[\"message\"]}\nReply as a helpful assistant.` } }];"
+      },
+      "name": "Prepare Prompt",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        224,
+        -128
+      ],
+      "id": "666a0ccb-a0ae-4e61-a2ba-7210c865b55d"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are DigiMatrix Assistant, a helpful AI chatbot for our company.\n- Respond politely and professionally.\n- Keep answers concise and clear.\n- Always provide helpful information.\nUser says: {{ $('Webhook').item.json.body.message }}\nRespond:\n",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "={{ $json.prompt }}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "name": "Basic LLM Chain1",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        448,
+        -128
+      ],
+      "id": "ddf29b41-0069-418a-bf8f-467f67f3fa08"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "a5b41614-e980-43b9-abcf-6d45f4d1525b",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        -128
+      ],
+      "id": "22b3a691-07db-4bcf-a128-472692dd3621",
+      "name": "Webhook",
+      "webhookId": "a5b41614-e980-43b9-abcf-6d45f4d1525b"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        800,
+        -128
+      ],
+      "id": "14b375fe-1a95-46c1-b914-5b81c3e0eec9",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Prompt": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Prepare Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "8c029ffc-ca39-4118-9306-a4892c7d1cae",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "479bd9a16e7cf4f9ed772150bb58e35e9dbe1a551bce4423e1754d9975277f1a"
+  },
+  "id": "NalRK6A8WsHqnv6D",
+  "tags": []
+}

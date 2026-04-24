@@ -1,0 +1,492 @@
+{
+  "name": "RAG AI Agent for scraping details about anyone",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "92487892-203b-4214-ad90-61986321dd71",
+      "name": "Default Data Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "position": [
+        896,
+        400
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "milvusCollection": {
+          "__rl": true,
+          "value": "collectionName",
+          "mode": "list",
+          "cachedResultName": "collectionName"
+        },
+        "options": {
+          "clearCollection": false
+        }
+      },
+      "id": "2b9493ab-3421-43b6-ada4-b6d8ca613393",
+      "name": "Insert into Milvus",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreMilvus",
+      "position": [
+        784,
+        176
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an AI assistant with access to a document database. For every query:\n1. Always use the Retrieve from Milvus tool first\n2. Base your responses only on retrieved information\n3. If no relevant information is found, state \"I couldn't find that information in the documents\"\n4. Quote specific details when available\nNever make up information not present in the retrieved documents."
+        }
+      },
+      "id": "790fa427-dc48-40bc-8179-6e22a0e124dc",
+      "name": "RAG Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "position": [
+        1616,
+        176
+      ],
+      "typeVersion": 1.8
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolName": "vector_store",
+        "toolDescription": "You are an AI agent that responds based on information received from a vector database.",
+        "milvusCollection": {
+          "__rl": true,
+          "mode": "list",
+          "value": "collectionName",
+          "cachedResultName": "collectionName"
+        },
+        "topK": 10
+      },
+      "id": "c594ec2b-3020-476f-8289-d6fcc2d5eb59",
+      "name": "Retrieve from Milvus",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreMilvus",
+      "position": [
+        1808,
+        384
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {},
+      "id": "8f8921e0-e8f7-496a-9c38-ba245d5cc1ce",
+      "name": "Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "position": [
+        1696,
+        384
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "chunkSize": 700,
+        "chunkOverlap": 60,
+        "options": {}
+      },
+      "id": "65de25bd-6ced-4d5b-adee-eb8ec98679df",
+      "name": "Set Chunks",
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "position": [
+        976,
+        560
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "id": "e2bde1f3-3a25-4322-8568-ffe47369f1eb",
+      "name": "Extract from File",
+      "type": "n8n-nodes-base.extractFromFile",
+      "position": [
+        544,
+        176
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        112,
+        176
+      ],
+      "id": "2080564e-09e0-46aa-a7f4-c67a4c570582",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/Users/manthan/Downloads/PATIENT1.pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        320,
+        176
+      ],
+      "id": "462899d2-6670-4e71-ae0f-19f379caa46e",
+      "name": "Read/Write Files from Disk"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        1360,
+        176
+      ],
+      "id": "be06ebf0-f631-4ade-b19a-256bf89c0454",
+      "name": "When chat message received",
+      "webhookId": "e66c1b5c-c31c-4a9b-9b23-78704be47413"
+    },
+    {
+      "parameters": {
+        "model": "gpt-oss:20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        1488,
+        384
+      ],
+      "id": "44f129cc-1807-4a4e-9d15-3b2212e946f9",
+      "name": "Ollama Chat Model"
+    },
+    {
+      "parameters": {
+        "content": "Uploading doc to vectorstore\n",
+        "height": 780,
+        "width": 1200
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "138a1227-23ae-4b7e-ab66-488803846714",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Talking to files\n",
+        "height": 780,
+        "width": 828,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1296,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "edc6eeb6-3d10-45ec-96be-4a5c15c61365",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        336,
+        384
+      ],
+      "id": "83c0a6dc-4136-4d28-9648-274abdd16f5b",
+      "name": "Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "qWWQpVcHSQwNRoaI",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1ewDrh6OgN8gn7sBq-RiaSKG2bKL_ec76",
+          "mode": "list",
+          "cachedResultName": "RAG Agent Files",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1ewDrh6OgN8gn7sBq-RiaSKG2bKL_ec76"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        112,
+        384
+      ],
+      "id": "aa6ce078-a15d-46eb-a854-b5f659e7076a",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "qWWQpVcHSQwNRoaI",
+          "name": "Google Drive account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "path": "8e09a94a-200c-4d8d-9889-738f3ffa9eb1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        1472,
+        32
+      ],
+      "id": "324e7484-7539-49b1-a70b-827a54c31369",
+      "name": "Webhook",
+      "webhookId": "8e09a94a-200c-4d8d-9889-738f3ffa9eb1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1920,
+        176
+      ],
+      "id": "f02f5403-addf-4a2a-9f87-750fe866b3ff",
+      "name": "Respond to Webhook",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": "mxbai-embed-large:latest"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        704,
+        384
+      ],
+      "id": "01a0a7c7-477c-407a-85d2-621d3945a9b5",
+      "name": "Embeddings Ollama"
+    },
+    {
+      "parameters": {
+        "model": "mxbai-embed-large:latest"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOllama",
+      "typeVersion": 1,
+      "position": [
+        1904,
+        592
+      ],
+      "id": "cbcd3ec6-ad3c-45e0-b2c5-0d7106cd0e0f",
+      "name": "Embeddings Ollama1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Insert into Milvus",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve from Milvus": {
+      "ai_tool": [
+        [
+          {
+            "node": "RAG Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "RAG Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Chunks": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Insert into Milvus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "RAG Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "RAG Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "RAG Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RAG Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Insert into Milvus",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Ollama1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Retrieve from Milvus",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "d6988cac-30bf-410e-82fe-72cca6193c2a",
+  "meta": {
+    "instanceId": "479bd9a16e7cf4f9ed772150bb58e35e9dbe1a551bce4423e1754d9975277f1a"
+  },
+  "id": "5l5BpDKtx7GAwnv1",
+  "tags": [
+    {
+      "name": "RAG AI Agent",
+      "id": "2vXPSKIQz5vr3toR",
+      "createdAt": "2025-10-22T08:09:30.518Z",
+      "updatedAt": "2025-10-22T08:09:30.518Z"
+    }
+  ]
+}

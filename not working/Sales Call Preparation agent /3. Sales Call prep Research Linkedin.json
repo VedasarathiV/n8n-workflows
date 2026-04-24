@@ -1,0 +1,313 @@
+{
+  "name": "3. Sales Call prep Research Linkedin",
+  "nodes": [
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n    \"api_key\": \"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\",\n    \"query\": \"{{ $json.query }}\",\n    \"search_depth\": \"basic\",\n    \"include_answer\": true,\n    \"topic\": \"general\",\n    \"include_raw_content\": false,\n    \"max_results\": 3\n} ",
+        "options": {}
+      },
+      "id": "b0310a53-2087-431a-87b4-84e5483b909f",
+      "name": "Tavily",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Access the list of results from the input\nconst results = $input.first().json.results;\n\n// Filter and extract LinkedIn URLs\nconst linkedinUrls = results\n  .filter(result => result.url.includes(\"linkedin.com\")) // Check if the URL contains \"linkedin.com\"\n  .map(result => ({ json: { linkedinUrl: result.url } })); // Map to clean output\n\n// Return the filtered LinkedIn URLs\nreturn linkedinUrls;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        544,
+        64
+      ],
+      "id": "2af5372b-7547-4674-895a-9ac72cc610a2",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "=linkedinUrl"
+            }
+          ]
+        },
+        "options": {
+          "mergeLists": false
+        }
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        768,
+        64
+      ],
+      "id": "c6b50aa4-4a9d-4281-adcd-15d1f33add82",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "You are a helpful URL links analyzer",
+              "role": "system"
+            },
+            {
+              "content": "=Read and analyse the results from google search. In the results section read and find the persons linkedin profile. Output only the main linkedin profile url with nothing else.\n\nThe results you should read: {{ $node[\"Aggregate\"].json.linkedinUrl}}\n\n## Example input:\n\n{\n  \"results\": [\n    {\n      \"title\": \"John Doe - Senior Software Engineer | LinkedIn\",\n      \"link\": \"https://www.linkedin.com/in/johndoe\",\n      \"snippet\": \"View John Doe’s profile on LinkedIn, the world's largest professional community.\"\n    },\n    {\n      \"title\": \"John Doe | GitHub\",\n      \"link\": \"https://github.com/johndoe\",\n      \"snippet\": \"GitHub profile for John Doe - projects, repositories, and contributions.\"\n    },\n    {\n      \"title\": \"John Doe - Blog\",\n      \"link\": \"https://johndoeblog.com\",\n      \"snippet\": \"Personal blog of John Doe where he shares tech articles and tutorials.\"\n    },\n    {\n      \"title\": \"John Doe - Twitter\",\n      \"link\": \"https://twitter.com/johndoe\",\n      \"snippet\": \"Follow John Doe on Twitter for updates and insights.\"\n    }\n  ]\n}\n\n## Example output:\n\nhttps://www.linkedin.com/in/johndoe\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        992,
+        64
+      ],
+      "id": "7e6e4284-31db-4572-8964-1929b9ac1487",
+      "name": "OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "id": "n09HUib9o8wf94fg",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https:///fresh-linkedin-profile-data.p.rapidapi.com/get-linkedin-profile",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "linkedin_url",
+              "value": "={{ $json.message.content.replace(/\"/g, '\\\\\"')  }}"
+            },
+            {
+              "name": "include_skills",
+              "value": "true"
+            },
+            {
+              "name": "include_certifications",
+              "value": "true"
+            },
+            {
+              "name": "include_publications",
+              "value": "false"
+            },
+            {
+              "name": "include_honors",
+              "value": "false"
+            },
+            {
+              "name": "include_volunteers",
+              "value": "false"
+            },
+            {
+              "name": "include_projects",
+              "value": "false"
+            },
+            {
+              "name": "include_patents",
+              "value": "false"
+            },
+            {
+              "name": "include_courses",
+              "value": "false"
+            },
+            {
+              "name": "include_organizations",
+              "value": "false"
+            },
+            {
+              "name": "include_profile_status",
+              "value": "true"
+            },
+            {
+              "name": "include_company_public_url",
+              "value": "true"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-rapidapi-key",
+              "value": "272006cdb7msh70ce903d1d34626p1624d6jsn2b0f0ff41d3e"
+            },
+            {
+              "name": "x-rapidapi-host",
+              "value": "fresh-linkedin-profile-data.p.rapidapi.com"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1344,
+        64
+      ],
+      "id": "2509bcd0-6c28-433b-9d2a-92202a66524f",
+      "name": "HTTP Request2"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a7dfc1ce-3155-408f-9c61-2272f13b7efd",
+              "name": "query",
+              "value": "={{ $json.query }} site:linkedin.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        96,
+        64
+      ],
+      "id": "89f264ec-4253-413a-bd7e-ed4bf7895777",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "content": "Research Linkedin",
+        "height": 280,
+        "width": 1580,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -128,
+        -64
+      ],
+      "typeVersion": 1,
+      "id": "377f52e3-2b6e-4368-bc97-3961932a6ca2",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -128,
+        64
+      ],
+      "id": "45dedea3-f3cc-4d99-aae6-4bedd0cfab67",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Tavily": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "OpenAI1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Tavily",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "fe8fe6f3-5025-4e5a-8767-7b7be2a10240",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "479bd9a16e7cf4f9ed772150bb58e35e9dbe1a551bce4423e1754d9975277f1a"
+  },
+  "id": "c6OVgSn4KcBRdtc6",
+  "tags": [
+    {
+      "name": "Sales call agent prep",
+      "id": "uGuOKvBmiJYE1Slk",
+      "createdAt": "2025-10-19T10:39:52.870Z",
+      "updatedAt": "2025-10-19T10:39:52.870Z"
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+{
+  "name": "contact form",
+  "nodes": [
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook1').item.json.body.email }}",
+        "subject": "=Welcome to DIGIMARTRIX",
+        "emailType": "text",
+        "message": "=Hi, {{ $json['Name '] }},\n\nThanks for contacting us! We received your message:\n{{ $json.Message }}\n\nWe'll get back to you shortly.\n\nWith Regards:\nVeda Sarathi V,\nFounder.",
+        "options": {
+          "appendAttribution": true
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        -16
+      ],
+      "name": "Send a message1",
+      "id": "f5df3c2d-e579-450d-9263-b483f5625d5d",
+      "webhookId": "1cc1961d-ea66-46c9-9040-11a7f518446e",
+      "notesInFlow": false,
+      "executeOnce": false,
+      "retryOnFail": false,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "NVjCKrKwoUsiX9ML",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "62805a0b-e9a6-440a-b37f-017c2bc6ba47",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -208,
+        -16
+      ],
+      "id": "62ca6913-adc3-403b-a5dd-df940acdb5a8",
+      "name": "Webhook1",
+      "webhookId": "62805a0b-e9a6-440a-b37f-017c2bc6ba47"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "15U3b2ZGUBfveUHXpPYo4DleG91Bo_uMNe3G13aMNnkg",
+          "mode": "list",
+          "cachedResultName": "Contact Form Responses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15U3b2ZGUBfveUHXpPYo4DleG91Bo_uMNe3G13aMNnkg/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15U3b2ZGUBfveUHXpPYo4DleG91Bo_uMNe3G13aMNnkg/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name ": "={{ $json.body.name }}",
+            "Email": "={{ $json.body.email }}",
+            "Message": "={{ $json.body.message }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name ",
+              "displayName": "Name ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        16,
+        -16
+      ],
+      "id": "88bef170-92c6-40f4-ac2e-eeaa1a1d8f5a",
+      "name": "Append row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UCuVB9Mv5vdAqIoT",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6fa0d59d-f240-4e63-bf7c-f4dcbc2c17cf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "479bd9a16e7cf4f9ed772150bb58e35e9dbe1a551bce4423e1754d9975277f1a"
+  },
+  "id": "zxU46KrRyQFM45M5",
+  "tags": []
+}

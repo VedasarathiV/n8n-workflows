@@ -1,0 +1,402 @@
+{
+  "name": "Product marketing for shopify",
+  "nodes": [
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "text": "Briefly explain in less than 5 words what this image is about.",
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        672,
+        -64
+      ],
+      "id": "326233d4-892f-4789-a02e-1825af520009",
+      "name": "Analyze image",
+      "credentials": {
+        "openAiApi": {
+          "id": "02WISr4nDTcadAU2",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json['Input Image Url'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        64
+      ],
+      "id": "087f6bb0-6da1-4063-9fef-d2cb6695af8c",
+      "name": "Download image"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1G4_jUHeHvIKBGwzg8LTJUCCAIr-PRK4on-mNFUUanlw",
+          "mode": "list",
+          "cachedResultName": "Product Marketing Workflow",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G4_jUHeHvIKBGwzg8LTJUCCAIr-PRK4on-mNFUUanlw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1G4_jUHeHvIKBGwzg8LTJUCCAIr-PRK4on-mNFUUanlw/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        64
+      ],
+      "id": "7329f5c4-62bf-4f6d-a8ca-70139edef759",
+      "name": "Get image Url's",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UCuVB9Mv5vdAqIoT",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Image Description:{{ $json.content }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Create a short prompt for an AI image generator that receives a photo of a product to ultimately produce professional product photography.\n\nIf the product is wearable, it must be worn by a human model with visible face; if it's not wearable, it must be held or interacted with by a model.\n\nThe product must ALWAYS be shown together with a human model with the model's face visible.\n\nEnsure that instructions for optimal realism, best lighting, best angle, best colors, best model positioning, etc. are included according to the product type.\n\nAlways formulate the prompt to refer to the product as \"this [PRODUCT]\" so the AI image generator knows that an input photo of the product is being submitted.\n\nAlways add subtle grain for a cinematic look.\nThe description of the product will be sent to you. Respond exclusively with the final prompt, nothing else, not even quotation marks."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        896,
+        -64
+      ],
+      "id": "d58c9625-40c8-49e4-9b06-d78130af7643",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        976,
+        160
+      ],
+      "id": "b7d81131-61d9-4ecd-933f-b17dca9ca6b5",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "02WISr4nDTcadAU2",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        64
+      ],
+      "id": "6663cac0-7e84-48bf-9ad0-08d5b614e054",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Analyze Images').item.json.content }}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1ewDrh6OgN8gn7sBq-RiaSKG2bKL_ec76",
+          "mode": "list",
+          "cachedResultName": "RAG Agent Files",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1ewDrh6OgN8gn7sBq-RiaSKG2bKL_ec76"
+        },
+        "options": {}
+      },
+      "id": "d0ddc9a9-2219-496b-bb68-0bf350777307",
+      "name": "Upload to Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        1920,
+        64
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "qWWQpVcHSQwNRoaI",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data[0].b64_json",
+        "options": {}
+      },
+      "id": "c26bc636-258c-4001-b438-363b0be90852",
+      "name": "Convert Base64 to File",
+      "type": "n8n-nodes-base.convertToFile",
+      "position": [
+        1696,
+        64
+      ],
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "id": "cf5d63dc-73cf-4d6a-adea-7e2087892679",
+      "name": "Merge",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        1248,
+        64
+      ],
+      "typeVersion": 3.1
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/images/edits",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "gpt-image-1"
+            },
+            {
+              "name": "prompt",
+              "value": "={{ $json.text }}"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "image[]",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "quality",
+              "value": "high"
+            },
+            {
+              "name": "size",
+              "value": "1536x1024"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "18efec94-41c6-44fa-aca4-a3a4afe8c085",
+      "name": "Send Image with Prompt to OpenAI",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1472,
+        64
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "openAiApi": {
+          "id": "02WISr4nDTcadAU2",
+          "name": "OpenAi account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Basic LLM Chain": [
+      {
+        "json": {
+          "text": "Create a professional product photograph featuring this black long-sleeve dress shirt worn by a human model with a visible face. Use soft, natural lighting to highlight the fabric’s texture and fit. Position the model standing at a slight angle to the camera to showcase the shirt’s silhouette and sleeve details. Ensure the shirt is neatly pressed and styled for a polished look. Choose a clean, neutral background that contrasts well with black. Capture the image with vibrant, true-to-life colors and subtle shadows for depth. Add subtle grain for a cinematic finish."
+        }
+      },
+      {
+        "json": {
+          "text": "Create a professional product photo featuring a human model wearing this olive green cargo pants. The model's face must be clearly visible, showcasing a natural, confident expression. Use soft, even lighting that highlights the texture and color of the cargo pants without harsh shadows. Capture the pants from a flattering angle that shows the fit and details such as pockets and stitching. Position the model in a relaxed, casual pose that emphasizes the wearability and style of the pants. Ensure vibrant but natural colors with high contrast for depth. Add subtle grain for a cinematic look."
+        }
+      }
+    ],
+    "Analyze image": [
+      {
+        "json": {
+          "content": "Black long-sleeve dress shirt."
+        }
+      },
+      {
+        "json": {
+          "content": "Cargo pants in olive green."
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download image": {
+      "main": [
+        [
+          {
+            "node": "Analyze image",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Get image Url's": {
+      "main": [
+        [
+          {
+            "node": "Download image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get image Url's",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Base64 to File": {
+      "main": [
+        [
+          {
+            "node": "Upload to Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Send Image with Prompt to OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Image with Prompt to OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Convert Base64 to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "619ef1c8-b313-459d-b11b-eba300a632b3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "479bd9a16e7cf4f9ed772150bb58e35e9dbe1a551bce4423e1754d9975277f1a"
+  },
+  "id": "LF16wRsg8Em5Cxyn",
+  "tags": [
+    {
+      "createdAt": "2025-10-22T08:09:00.558Z",
+      "updatedAt": "2025-10-22T08:09:00.558Z",
+      "id": "lQusVz35pJjtTGPh",
+      "name": "Product generation (img)"
+    }
+  ]
+}

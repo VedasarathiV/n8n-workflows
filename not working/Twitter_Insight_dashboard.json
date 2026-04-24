@@ -1,0 +1,628 @@
+{
+  "name": "Twitter Insight dashboard",
+  "nodes": [
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 3,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        620,
+        -20
+      ],
+      "id": "b13b1d13-d7e5-4678-a479-aa88251a5557",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "url": "https://api.twitterapi.io/twitter/user/followers",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "userName",
+              "value": "={{ $json.query.userName }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        100
+      ],
+      "id": "0283c22b-01af-4bc1-b3f8-76a73e0565e7",
+      "name": "User_Followers",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FNnUv8QHfL41K0MI",
+          "name": "TwitterAPI.io"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.twitterapi.io/twitter/user/last_tweets",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "userName",
+              "value": "={{ $json.query.userName }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        -100
+      ],
+      "id": "b160c012-6c6a-4906-af7f-f80e9dfe1b28",
+      "name": "Last_Tweets",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FNnUv8QHfL41K0MI",
+          "name": "TwitterAPI.io"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.twitterapi.io/twitter/user/info",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "userName",
+              "value": "={{ $json.query.userName }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        -300
+      ],
+      "id": "4dbc2b27-0728-4e70-a72b-b9a2c6be8df3",
+      "name": "UserInfo",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "FNnUv8QHfL41K0MI",
+          "name": "TwitterAPI.io"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1180,
+        -20
+      ],
+      "id": "75016cc2-8f16-4796-bacc-6fd6a698c84c",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "path": "0909acd8-bf38-4877-8bc2-826ae0319306",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "452f153a-6071-4bc4-8c7b-7d90705fcbb4",
+      "name": "Webhook",
+      "webhookId": "0909acd8-bf38-4877-8bc2-826ae0319306"
+    },
+    {
+      "parameters": {
+        "html": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Twitter Analytics Dashboard</title>\n    <link href=\"https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap\" rel=\"stylesheet\">\n    <script src=\"https://cdn.jsdelivr.net/npm/chart.js\"></script>\n    <link rel=\"stylesheet\" href=\"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css\">\n    <style>\n        :root {\n            --bg-color: #0f0f0f;\n            --card-bg: #1e2126;\n            --text-color: #ffffff;\n            --accent-color: #1d9bf0;\n            --secondary-text: #71767b;\n            --badge-bg: rgba(29, 155, 240, 0.2); /* Light background for badges */\n            --badge-text: var(--accent-color); /* Accent color for badge text */\n        }\n\n        [data-theme=\"light\"] {\n            --bg-color: #ffffff;\n            --card-bg: #f7f9fa;\n            --text-color: #0f1419;\n            --secondary-text: #536471;\n            --badge-bg: rgba(29, 155, 240, 0.1); /* Darker background for light theme */\n            --badge-text: var(--accent-color);\n        }\n\n        * {\n            margin: 0;\n            padding: 0;\n            box-sizing: border-box;\n            transition: background 0.3s ease;\n        }\n\n        body {\n            background: var(--bg-color);\n            color: var(--text-color);\n            font-family: 'Roboto', sans-serif;\n            padding: 20px;\n        }\n\n        .dashboard-container {\n            max-width: 1200px;\n            margin: 0 auto;\n        }\n\n        /* Theme Toggle */\n        .theme-toggle {\n            position: fixed;\n            top: 20px;\n            right: 20px;\n            background: var(--card-bg);\n            border: none;\n            padding: 10px;\n            border-radius: 50%;\n            cursor: pointer;\n            color: var(--text-color);\n            z-index: 1000;\n        }\n\n        /* Profile Header */\n        .profile-header {\n            display: flex;\n            gap: 20px;\n            align-items: center;\n            margin-bottom: 30px;\n        }\n\n        .profile-pic {\n            width: 100px;\n            height: 100px;\n            border-radius: 50%;\n            border: 3px solid var(--accent-color);\n        }\n\n        .user-info {\n            display: flex;\n            flex-direction: column;\n        }\n\n        .user-badges {\n            display: flex;\n            gap: 10px;\n            margin-top: 5px;\n        }\n\n        .badge {\n            background: var(--badge-bg);\n            color: var(--badge-text);\n            padding: 5px 10px;\n            border-radius: 20px;\n            font-size: 0.8rem;\n            display: inline-flex;\n            align-items: center;\n            gap: 5px;\n        }\n\n        /* Stats Grid */\n        .stats-grid {\n            display: grid;\n            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));\n            gap: 25px;\n            margin: 30px 0;\n        }\n\n        .stat-card {\n            background: var(--card-bg);\n            padding: 25px;\n            border-radius: 16px;\n            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);\n        }\n\n        .stat-header {\n            display: flex;\n            align-items: center;\n            gap: 15px;\n            margin-bottom: 20px;\n        }\n\n        .stat-icon {\n            width: 45px;\n            height: 45px;\n            border-radius: 12px;\n            display: flex;\n            align-items: center;\n            justify-content: center;\n            background: rgba(29, 155, 240, 0.1);\n            color: var(--accent-color);\n        }\n\n        .stat-content h3 {\n            font-size: 1.8rem;\n            margin-bottom: 5px;\n        }\n\n        .stat-content p {\n            color: var(--secondary-text);\n            font-size: 0.9rem;\n        }\n\n        /* Tweet Card */\n        .tweet-container {\n            background: var(--card-bg);\n            border-radius: 16px;\n            padding: 25px;\n            margin-bottom: 30px;\n            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);\n            position: relative;\n        }\n\n        .tweet-container:hover {\n            transform: translateY(-2px);\n            transition: transform 0.2s ease;\n        }\n\n        .tweet-link {\n            position: absolute;\n            top: 15px;\n            right: 15px;\n            color: var(--accent-color);\n            font-size: 1.2rem;\n            cursor: pointer;\n        }\n\n        .tweet-link:hover {\n            transform: scale(1.1);\n            transition: transform 0.2s ease;\n        }\n\n        .tweet-header {\n            display: flex;\n            align-items: center;\n            gap: 15px;\n            margin-bottom: 15px;\n        }\n\n        .tweet-author {\n            flex-grow: 1;\n        }\n\n        .tweet-stats {\n            display: grid;\n            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));\n            gap: 15px;\n            margin-top: 20px;\n        }\n\n        .stat-item {\n            text-align: center;\n            padding: 10px;\n            background: rgba(29, 155, 240, 0.1);\n            border-radius: 8px;\n            color: var(--text-color);\n        }\n\n        .tweet-media {\n            margin-top: 20px;\n            border-radius: 12px;\n            overflow: hidden;\n            max-width: 600px;\n        }\n\n        .tweet-media img {\n            width: 100%;\n            height: auto;\n            display: block;\n        }\n    </style>\n</head>\n<body>\n    <button class=\"theme-toggle\" onclick=\"toggleTheme()\">\n        <i class=\"fas fa-moon\"></i>\n    </button>\n\n    <div class=\"dashboard-container\">\n        <!-- Profile Header -->\n        <div class=\"profile-header\">\n            <img src=\"{{ $json.data.profilePicture }}\"\n                 class=\"profile-pic\"\n                 alt=\"{{ $json.data.name }} profile picture\">\n            <div class=\"user-info\">\n                <h1>{{ $json.data.name }}</h1>\n                <div class=\"user-badges\">\n                    <span class=\"badge\"><i class=\"fas fa-user\"></i> @{{ $json.data.userName }}</span>\n                    <span class=\"badge\"><i class=\"fas fa-users\"></i> {{ $json.data.followers }} Followers</span>\n                    <span class=\"badge\"><i class=\"fas fa-rss\"></i> {{ $json.data.following }} Following</span>\n                </div>\n            </div>\n        </div>\n\n        <!-- Latest Tweet Card -->\n        <div class=\"tweet-container\">\n            <a href=\"{{ $json.data.tweets[0].url }}\"\n               class=\"tweet-link\"\n               target=\"_blank\"\n               rel=\"noopener noreferrer\"\n               title=\"View original tweet\">\n                <i class=\"fas fa-external-link-alt\"></i>\n            </a>\n\n            <div class=\"tweet-header\">\n                <img src=\"{{ $json.data.profilePicture }}\"\n                     class=\"profile-pic\"\n                     style=\"width: 50px; height: 50px\"\n                     alt=\"{{ $json.data.name }} profile picture\">\n                <div class=\"tweet-author\">\n                    <h3>{{ $json.data.name }}</h3>\n                    <span>@{{ $json.data.userName }}</span>\n                </div>\n                <span class=\"tweet-date\">{{ $json.data.tweets[0].createdAt }}</span>\n            </div>\n\n            <div class=\"tweet-content\">\n                <p>{{ $json.data.tweets[0].text }}</p>\n                <div class=\"tweet-media\">\n                    <img src=\"{{ $json.data.coverPicture }}\" alt=\"Tweet media\">\n                </div>\n            </div>\n\n            <div class=\"tweet-stats\">\n                <div class=\"stat-item\">\n                    <div class=\"stat-value\">{{ $json.data.tweets[0].likeCount }}</div>\n                    <div class=\"stat-label\">Likes</div>\n                </div>\n                <div class=\"stat-item\">\n                    <div class=\"stat-value\">{{ $json.data.tweets[0].retweetCount }}</div>\n                    <div class=\"stat-label\">Retweets</div>\n                </div>\n                <div class=\"stat-item\">\n                    <div class=\"stat-value\">{{ $json.data.tweets[0].replyCount }}</div>\n                    <div class=\"stat-label\">Replies</div>\n                </div>\n                <div class=\"stat-item\">\n                    <div class=\"stat-value\">{{ $json.data.tweets[0].viewCount }}</div>\n                    <div class=\"stat-label\">Views</div>\n                </div>\n                <div class=\"stat-item\">\n                    <div class=\"stat-value\">{{ $json.data.tweets[0].bookmarkCount }}</div>\n                    <div class=\"stat-label\">Bookmarks</div>\n                </div>\n            </div>\n        </div>\n\n        <!-- Stats Grid -->\n        <div class=\"stats-grid\">\n            <div class=\"stat-card\">\n                <div class=\"stat-header\">\n                    <div class=\"stat-icon\">\n                        <i class=\"fas fa-users\"></i>\n                    </div>\n                    <div class=\"stat-content\">\n                        <h3>{{ $json.data.followers }}</h3>\n                        <p>Followers</p>\n                    </div>\n                </div>\n            </div>\n\n            <div class=\"stat-card\">\n                <div class=\"stat-header\">\n                    <div class=\"stat-icon\">\n                        <i class=\"fas fa-heartbeat\"></i>\n                    </div>\n                    <div class=\"stat-content\">\n                        <h3>{{ $json.data.statusesCount }}</h3>\n                        <p>Tweets</p>\n                    </div>\n                </div>\n            </div>\n\n            <div class=\"stat-card\">\n                <div class=\"stat-header\">\n                    <div class=\"stat-icon\">\n                        <i class=\"fas fa-comment-dots\"></i>\n                    </div>\n                    <div class=\"stat-content\">\n                        <h3>{{ $json.data.following }}</h3>\n                        <p>Following</p>\n                    </div>\n                </div>\n            </div>\n        </div>\n    </div>\n\n    <script>\n        // Theme Toggle\n        function toggleTheme() {\n            const body = document.body;\n            const themeToggle = document.querySelector('.theme-toggle i');\n\n            if (body.getAttribute('data-theme') === 'light') {\n                body.removeAttribute('data-theme');\n                themeToggle.className = 'fas fa-moon';\n            } else {\n                body.setAttribute('data-theme', 'light');\n                themeToggle.className = 'fas fa-sun';\n            }\n        }\n    </script>\n</body>\n</html>"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.2,
+      "position": [
+        900,
+        -20
+      ],
+      "id": "14dba311-93de-46f8-80d4-ecb996a469b3",
+      "name": "HTML"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "twitter_analytics",
+          "mode": "list",
+          "cachedResultName": "twitter_analytics"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "protected": "={{$json.data.protected}}",
+            "is_verified": "={{$json.data.isVerified}}",
+            "is_blue_verified": "={{ $json.data.isBlueVerified }}",
+            "can_dm": "={{ $json.data.canDm }}",
+            "is_automated": "={{ $json.data.automatedBy }}",
+            "id": "={{$json.data.id}}",
+            "followers": "={{ $json.data.followers }}",
+            "following": "={{ $json.data.following }}",
+            "favourites_count": "={{ $json.data.favouritesCount }}",
+            "statuses_count": "={{ $json.data.statusesCount }}",
+            "media_count": "={{ $json.data.mediaCount }}",
+            "last_tweet_retweet_count": "={{ $json.data.pin_tweet.retweetCount }}",
+            "last_tweet_reply_count": "={{ $json.data.pin_tweet.replyCount }}",
+            "last_tweet_like_count": "={{ $json.data.pin_tweet.likeCount }}",
+            "last_tweet_quote_count": "={{ $json.data.pin_tweet.quoteCount }}",
+            "last_tweet_view_count": "={{ $json.data.pin_tweet.viewCount }}",
+            "last_tweet_bookmark_count": "={{ $json.data.pin_tweet.bookmarkCount }}",
+            "name": "={{$json.data.name}}",
+            "user_name": "={{$json.data.userName}}",
+            "location": "={{$json.data.location}}",
+            "url": "={{$json.data.url}}",
+            "description": "={{$json.data.description}}",
+            "created_at": "={{ $json.data.createdAt }}",
+            "cover_picture": "={{ $json.data.coverPicture }}",
+            "profile_picture": "={{ $json.data.profilePicture }}",
+            "pin_tweet": "={{ $json.data.pin_tweet.text }}",
+            "last_tweet_id": "={{$json.data.tweets[0].id}}",
+            "last_tweet_url": "={{$json.data.tweets[0].url}}",
+            "last_tweet_text": "={{$json.data.tweets[0].text}}",
+            "last_tweet_source": "={{ $json.data.pin_tweet.source }}",
+            "last_tweet_created_at": "={{ $json.data.pin_tweet.createdAt }}",
+            "last_tweet_lang": "={{ $json.data.pin_tweet.lang }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": true,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "user_name",
+              "displayName": "user_name",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "protected",
+              "displayName": "protected",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "is_verified",
+              "displayName": "is_verified",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "is_blue_verified",
+              "displayName": "is_blue_verified",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "followers",
+              "displayName": "followers",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "following",
+              "displayName": "following",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "favourites_count",
+              "displayName": "favourites_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "statuses_count",
+              "displayName": "statuses_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "media_count",
+              "displayName": "media_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "cover_picture",
+              "displayName": "cover_picture",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "profile_picture",
+              "displayName": "profile_picture",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "can_dm",
+              "displayName": "can_dm",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "is_automated",
+              "displayName": "is_automated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pin_tweet",
+              "displayName": "pin_tweet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_tweet_id",
+              "displayName": "last_tweet_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_tweet_url",
+              "displayName": "last_tweet_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_tweet_text",
+              "displayName": "last_tweet_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_tweet_source",
+              "displayName": "last_tweet_source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_tweet_retweet_count",
+              "displayName": "last_tweet_retweet_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_tweet_reply_count",
+              "displayName": "last_tweet_reply_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_tweet_like_count",
+              "displayName": "last_tweet_like_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_tweet_quote_count",
+              "displayName": "last_tweet_quote_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_tweet_view_count",
+              "displayName": "last_tweet_view_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_tweet_created_at",
+              "displayName": "last_tweet_created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_tweet_lang",
+              "displayName": "last_tweet_lang",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "last_tweet_bookmark_count",
+              "displayName": "last_tweet_bookmark_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        900,
+        180
+      ],
+      "id": "d0faa44d-10ed-4517-b388-2f6b9b0c998f",
+      "name": "Postgres",
+      "credentials": {
+        "postgres": {
+          "id": "WjDBLlRdF5FJ48Bw",
+          "name": "Postgres account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "User_Followers": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Last_Tweets": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "UserInfo": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "HTML",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Postgres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "User_Followers",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "UserInfo",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Last_Tweets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTML": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4db375ab-1fa9-40a2-b173-bf380554f89f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "aed1abcb4ddb80da3ce4cdae538d242ab47bac83edb2ea896d30968a7bc59278"
+  },
+  "id": "vmd2T8Re5PXmjItZ",
+  "tags": [
+    {
+      "createdAt": "2025-01-31T11:46:34.691Z",
+      "updatedAt": "2025-01-31T11:46:34.691Z",
+      "id": "WSYn7ILacnCx7hoZ",
+      "name": "cobuild"
+    }
+  ]
+}

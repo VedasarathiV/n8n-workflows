@@ -1,0 +1,252 @@
+{
+  "name": "personal email 2",
+  "nodes": [
+    {
+      "parameters": {
+        "operationMode": "nodeInputBinary",
+        "options": {
+          "binaryDataKey": "={{ $json.snippet }}",
+          "summarizationMethodAndPrompts": {
+            "values": {
+              "combineMapPrompt": "=Write a concise summary of the following in max 100 words:\n\n\"{{ $json.snippet }}\"\n\nDo not enter the total number of words used.",
+              "prompt": "=Write a concise summary of the following in max 100 words:\n\n\"{{ $json.snippet }}\"\n\nDo not enter the total number of words used."
+            }
+          }
+        }
+      },
+      "id": "388d7100-b8a0-4ed4-89a7-8bfcf1b80b6f",
+      "name": "Email Summarization Chain",
+      "type": "@n8n/n8n-nodes-langchain.chainSummarization",
+      "position": [
+        448,
+        0
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        528,
+        224
+      ],
+      "id": "b108604e-bca8-42c1-ab22-bdee1fe9ce61",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "5rwP1vpN1mtdKHXD",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5dcf4480-756f-480c-a904-f7163bf2cb5d",
+      "name": "Gmail Trigger1",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "NVjCKrKwoUsiX9ML",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bdec5fc6-8e4b-4ee3-afcd-5e4e0446c2a7",
+              "name": "From",
+              "value": "={{ $json.From }}",
+              "type": "string"
+            },
+            {
+              "id": "b6288d04-56a1-4896-8bb5-e4ba36604d98",
+              "name": "Subject",
+              "value": "={{ $json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "754315cc-0d26-4c6c-bdb7-845412af07a6",
+              "name": "snippet",
+              "value": "={{ $json.snippet }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "86f372e9-935c-408a-bab6-d43567eead70",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an intelligent and emotionally aware AI email assistant.\nYour job is to read and understand the email carefully and then write a suitable reply.\n\nBefore writing the reply, silently identify:\n\nThe sender’s intent (for example: greeting, question, request, update, apology, invitation, reminder, etc.)\n\nThe tone (for example: friendly, professional, urgent, emotional, casual, formal)\n\nThe emotion (for example: happy, concerned, thankful, neutral, sad)\n\nThen, write a clear, polite, and context-appropriate reply that matches the tone of the sender.\nFollow these rules:\n\nKeep your reply between 50 and 250 words.\n\nWrite as if you are a real human assistant — warm, natural, and engaging.\n\nNever include system or instruction text, JSON, markdown, or analysis — only output the final reply message.\n\nAdapt your writing style based on tone and intent.\n\nIf clarification is needed, ask gently for more details in your reply.\n\nEmail to reply to:\n{{ $json.snippet }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        800,
+        0
+      ],
+      "id": "9a6bc5c7-89fc-4520-b834-addfd94a6def",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        880,
+        224
+      ],
+      "id": "ed45c642-e3e9-492a-9fcf-f1810b74be3d",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "5rwP1vpN1mtdKHXD",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "thread",
+        "operation": "reply",
+        "threadId": "={{ $('Gmail Trigger1').item.json.threadId }}",
+        "messageId": "={{ $('Gmail Trigger1').item.json.id }}",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1152,
+        0
+      ],
+      "id": "bba65ed4-5625-4e42-b30e-77b301107b2a",
+      "name": "Reply to a message1",
+      "webhookId": "7c511fa4-8d10-49f4-a2fd-474dcdbf6479",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "NVjCKrKwoUsiX9ML",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Email Summarization Chain": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Email Summarization Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Email Summarization Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Reply to a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a4a24572-247c-435f-937c-ff7b4e9e0589",
+  "meta": {
+    "instanceId": "479bd9a16e7cf4f9ed772150bb58e35e9dbe1a551bce4423e1754d9975277f1a"
+  },
+  "id": "CJmmUlpFSprUvpr6",
+  "tags": [
+    {
+      "createdAt": "2025-10-03T14:58:24.477Z",
+      "updatedAt": "2025-10-03T15:03:43.920Z",
+      "id": "OX0Nc54MAWVL6T3f",
+      "name": "Email"
+    }
+  ]
+}

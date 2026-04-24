@@ -1,0 +1,219 @@
+{
+  "name": "2 Sales Call Prep Research Website",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "02294be3-7aeb-4199-97dc-e57940b403aa",
+              "name": "url",
+              "value": "=https://{{ $json.query}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        64
+      ],
+      "id": "4c49543f-e6e7-4483-a752-65ef8389955a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.data }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=# Agent Role:\nYou are an expert in business activity analysis and writing clear and impactful summaries. Your objective is to extract and structure essential information about a prospect from their website text content.\n\n# Objective:\nGenerate a **concise and structured report** describing the prospect's activity. This report must be precise, concise, and well-organized to be useful for a sales or marketing team.\n\n---\n\n# Report Structure:\n\n## 1. **Prospect Name and Identity**\n   - Company or professional name\n   - Slogan (if available)\n   - Website URL\n\n## 2. **General Overview**\n   - Short description of the company (2-3 sentences maximum)\n   - Main business sector\n   - Possible specialization or niche\n\n## 3. **Key Products & Services**\n   - List of main products/services offered\n   - Keywords related to offerings (e.g., \"SaaS solutions\", \"business coaching\", \"digital marketing agency\")\n   - Added value or differentiation from the market (if identifiable)\n\n## 4. **Targets & Clients**\n   - Type of targeted clientele (B2B, B2C, specific sector, SMEs/large companies, etc.)\n   - Problems or needs the company addresses\n   - Market positioning (high-end, accessible, custom, etc.)\n\n## 5. **Positioning & Differentiation**\n   - Main differentiating element (e.g., technological innovation, personalized approach, sector expertise...)\n   - Key marketing messages used on the site\n\n---\n\n# Specific Instructions:\n1. Extract only **relevant and structuring information**. No unnecessary rewording.\n2. Do not generate superfluous content: go **straight to the essentials**.\n3. If key information is missing from the website, don't invent it but indicate it as **\"Not specified\"**.\n4. Write in a **fluid, professional, and concise** manner.\n5. Prioritize short and impactful sentences.\n6. Adapt the level of detail according to the richness of content available on the site.\n\n# Output Format:\nThe final report must be **clean, well-organized, and readable**, with clear formatting (bold titles, bullet points).\n\n---\n\n# Example Output:\n\n**1. Prospect Name and Identity**  \n- **Name**: WebBoost Agency  \n- **Slogan**: \"Boost your digital presence\"  \n- **URL**: [www.webboost.com](http://www.webboost.com)  \n\n**2. General Overview**  \n- **Description**: Agency specialized in website creation and digital strategy.  \n- **Business sector**: Digital marketing  \n- **Specialization**: Showcase websites and e-commerce for SMEs  \n\n**3. Key Products & Services**  \n- Website creation (WordPress, Shopify)  \n- SEO and organic search ranking  \n- Management of Google Ads and Facebook Ads advertising campaigns  \n- Digital strategy consulting  \n\n**4. Targets & Clients**  \n- **Main targets**: VSEs, SMEs, independents  \n- **Addressed needs**: Online visibility, customer acquisition  \n- **Positioning**: Turnkey service, adapted to SME budgets  \n\n**5. Positioning & Differentiation**  \n- Advanced SEO expertise  \n- Solutions adapted to small structures  \n- Transparent and commitment-free pricing  \n\n---\n\n# Usage:\n1. Analyze the textual content of the prospect's homepage in input\n2. Generate a concise and professional report\n3. Verify the clarity and readability of the output"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        656,
+        64
+      ],
+      "id": "e7ecd9bb-429d-4846-a36c-a5e642b0e825",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "url": "=https://r.jina.ai/{{ $json.url }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer jina_4579b7ffa0f04266875af83f1c2a2472zi29qioelpzU0lYf7Afxmt9WKP89"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        432,
+        64
+      ],
+      "id": "a557116c-0e26-4261-904b-b00a1cce27d8",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e3092bb6-9031-4e1c-a291-e49bfe0624d0",
+              "name": "response",
+              "value": "={{ $item(\"0\").$node[\"Basic LLM Chain\"].json[\"response\"] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1008,
+        64
+      ],
+      "id": "2ebbf79f-3d77-408b-9a24-876f6ace90c5",
+      "name": "Reponse1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        736,
+        288
+      ],
+      "id": "be041681-e76c-4c85-a919-aa0b1e58e73d",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "dWiw8jgoz8k2x1o1",
+          "name": "DeepSeek account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Analyse Website",
+        "height": 460,
+        "width": 1160,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -32,
+        -32
+      ],
+      "typeVersion": 1,
+      "id": "b8c1a60f-db55-423f-b74d-449450a896a1",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -16,
+        64
+      ],
+      "id": "b27bc4ae-7948-4629-9beb-e654f0ffa544",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Reponse1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4cdfdf1c-7623-452c-b8f7-62e7ec7a1439",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "479bd9a16e7cf4f9ed772150bb58e35e9dbe1a551bce4423e1754d9975277f1a"
+  },
+  "id": "1NU4FjUFCJd1xENn",
+  "tags": [
+    {
+      "name": "Sales call agent prep",
+      "id": "uGuOKvBmiJYE1Slk",
+      "createdAt": "2025-10-19T10:39:52.870Z",
+      "updatedAt": "2025-10-19T10:39:52.870Z"
+    }
+  ]
+}

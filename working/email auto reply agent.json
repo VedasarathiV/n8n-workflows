@@ -1,0 +1,360 @@
+{
+  "name": "email auto reply agent",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "labelIds": []
+        }
+      },
+      "id": "b06d483f-406d-4c80-8f6e-284cc21ef0f1",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1,
+      "position": [
+        -848,
+        64
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "NVjCKrKwoUsiX9ML",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fields": {
+          "values": [
+            {
+              "name": "From",
+              "stringValue": "={{ $json.From }}"
+            },
+            {
+              "name": "Subject",
+              "stringValue": "={{ $json.Subject }}"
+            },
+            {
+              "name": "threadId",
+              "stringValue": "={{ $json.threadId }}"
+            },
+            {
+              "name": "id",
+              "stringValue": "={{ $json.id }}"
+            },
+            {
+              "name": "snippet",
+              "stringValue": "={{ $json.snippet }}"
+            },
+            {
+              "name": "To",
+              "stringValue": "={{ $json.To }}"
+            }
+          ]
+        },
+        "include": "selected",
+        "options": {}
+      },
+      "id": "6c717917-a1f6-4571-af31-9a1c7d399964",
+      "name": "Extract Email Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [
+        -624,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a professional AI email assistant. Your task is to **write a human-like reply** to the incoming email. The reply should be professional, polite, and relevant to the content of the received email.\n\nInput:\n--------------------------\nSender Name: {{$json.From.split('<')[0].trim()}}\nSender Email: {{$json.From.match(/<(.+)>/)[1] || $json.From}}\nEmail Subject: {{$json.Subject}}\nEmail Body: {{$json.snippet}}\n--------------------------\n\nInstructions:\n1. Read the original email carefully and understand the context.  \n2. Generate a **professional reply** addressing all questions or points raised in the original email.  \n3. Use a polite and friendly tone, suitable for business communication.  \n4. Keep the email concise (3–6 sentences) unless the email requires more explanation.  \n5. Start with a greeting using the sender's name.  \n6. End with a professional closing, e.g., “Sincerely,” “Best regards,” followed by your name (and optionally your position/company).  \n7. Do **not** add unnecessary commentary or instructions — output **only the reply email**.\n\nOutput Format:\n--------------------------\nTo: {sender_email}\nSubject: Re: {email_subject}\nBody:\n[Your professionally written reply]\n--------------------------\n\n\nGenerate the email now.\n\nExample Input:\n recipient_name: John Doe\nrecipient_email: john.doe@example.com\npurpose_of_email: Project Update\nadditional_info_if_any: The project timeline has been updated to reflect recent changes.\nsender_name: Vedasaradhi\n\nExample output:\nTo: john.doe@example.com\nSubject: Regarding Project Update\nBody:\nDear John Doe,\n\nI hope this message finds you well. I am reaching out regarding Project Update. The project timeline has been updated to reflect recent changes.\n\nPlease do not hesitate to contact me if you have any questions or require further clarification.\n\nSincerely,\nVeda sarathi V\n",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -400,
+        64
+      ],
+      "id": "894e6364-94cc-4531-8318-d9ddb2ed6606",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        288
+      ],
+      "id": "e1e971d5-84ab-4f0b-8b77-ee66f4a8a5fe",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "5rwP1vpN1mtdKHXD",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fields": {
+          "values": [
+            {
+              "name": "From",
+              "stringValue": "={{ $('Gmail Trigger').item.json.From }}"
+            },
+            {
+              "name": "Subject",
+              "stringValue": "={{ $('Extract Email Data').item.json.Subject }}"
+            },
+            {
+              "name": "output",
+              "stringValue": "={{ $json.Body }}\"\n"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "28d4e9c9-881d-4eca-bcb6-c0a4c4058316",
+      "name": "Prepare Reply",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [
+        -48,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Extract Email Data').item.json.id }}",
+        "message": "=\"={{ $json.Body }}\"",
+        "options": {}
+      },
+      "id": "c888f458-c8f8-4b52-9565-5cc9223ecb4c",
+      "name": "Send Gmail Reply",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        192,
+        64
+      ],
+      "webhookId": "9d66369a-472b-4da0-95fe-0b1e3722b400",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "NVjCKrKwoUsiX9ML",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "markAsRead",
+        "messageId": "={{ $json.id }}"
+      },
+      "id": "797398d2-d4a3-4644-90c5-9fa4afebbbd1",
+      "name": "Mark as Read",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        416,
+        64
+      ],
+      "webhookId": "1550d469-8c3a-470e-9588-19ad580e3cf4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "NVjCKrKwoUsiX9ML",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "189dzSwzYV9t_f0-2vKqd_I4nwT2fz9iys3ed6iWoLQc",
+          "mode": "list",
+          "cachedResultName": "Email Appointment Requests",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/189dzSwzYV9t_f0-2vKqd_I4nwT2fz9iys3ed6iWoLQc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/189dzSwzYV9t_f0-2vKqd_I4nwT2fz9iys3ed6iWoLQc/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email reply status": "Email sent",
+            "Email id:": "={{ $('Extract Email Data').item.json.From.match(/<(.+)>/)[1] || $('Extract Email Data').item.json.From }}",
+            "Subject": "={{ $('Extract Email Data').item.json.Subject }}"
+          },
+          "matchingColumns": [
+            "Email reply status"
+          ],
+          "schema": [
+            {
+              "id": "Email id:",
+              "displayName": "Email id:",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email reply status",
+              "displayName": "Email reply status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        64
+      ],
+      "id": "cab224fd-5cb0-4a91-973d-77477cabf183",
+      "name": "Append row in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UCuVB9Mv5vdAqIoT",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract Email Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Email Data": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Prepare Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Reply": {
+      "main": [
+        [
+          {
+            "node": "Send Gmail Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Gmail Reply": {
+      "main": [
+        [
+          {
+            "node": "Mark as Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark as Read": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c055876c-a778-4ce4-a34a-f156e006187f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "479bd9a16e7cf4f9ed772150bb58e35e9dbe1a551bce4423e1754d9975277f1a"
+  },
+  "id": "WZOOLaeKCVwmfLMl",
+  "tags": [
+    {
+      "createdAt": "2025-10-03T14:58:24.477Z",
+      "updatedAt": "2025-10-03T15:03:43.920Z",
+      "id": "OX0Nc54MAWVL6T3f",
+      "name": "Email"
+    }
+  ]
+}
